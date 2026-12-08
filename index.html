@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-WDX7MKGJ');</script>
+<!-- End Google Tag Manager -->
+
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0a0a0a" />
@@ -189,6 +197,11 @@
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WDX7MKGJ"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
 
 <!-- ============ CONFIGURE AQUI (links e contatos) ============ -->
 <script>
@@ -405,6 +418,19 @@
     document.addEventListener("visibilitychange", () => { if (document.hidden && !au.paused) { au.pause(); estado(false); } });
   })();
   document.getElementById("ano").textContent = new Date().getFullYear();
+</script>
+<script>
+  // Eventos para anúncios (Google Tag Manager): cliques em WhatsApp, mapa e Instagram
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]"); if (!a) return;
+    var h = a.getAttribute("href") || "", ev = null;
+    if (/wa\.me|whatsapp/i.test(h)) ev = "clique_whatsapp";
+    else if (/maps\.app\.goo\.gl|google\.[a-z.]+\/maps/i.test(h)) ev = "clique_mapa";
+    else if (/instagram\.com/i.test(h)) ev = "clique_instagram";
+    if (!ev) return;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: ev, link_texto: (a.textContent || "").trim().slice(0, 80), link_url: h.split("?")[0], pagina: location.pathname });
+  }, true);
 </script>
 </body>
 </html>
