@@ -232,7 +232,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h1 class="title">Sua casa<br />mais viva</h1>
     <p>Móveis e objetos de desenho autoral, escolhidos um a um para quem enxerga a casa como expressão pessoal.</p>
     <div class="btns">
-      <a class="btn btn-light" href="#contato">Falar com uma consultora</a>
+      <a class="btn btn-light" href="#contato" data-lead>Falar com uma consultora</a>
       <button class="btn btn-ghost-light" type="button" disabled>Comprar online</button>
     </div>
   </div>
@@ -323,6 +323,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <footer>© <span id="ano"></span> Vivá Home Móveis e Decorações</footer>
 
+<script src="lead.js"></script>
 <script src="pecas.js"></script>
 <script>
   const wa = (n) => `https://wa.me/${n}?text=${encodeURIComponent(CONFIG.mensagemWhats)}`;
@@ -330,8 +331,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   document.querySelectorAll(".js-mapa").forEach(a => a.href = CONFIG.mapa);
   document.querySelectorAll(".js-insta").forEach(a => a.href = `https://www.instagram.com/${CONFIG.instagram}/`);
   document.querySelectorAll(".js-insta-txt").forEach(s => s.textContent = "@" + CONFIG.instagram);
-  document.getElementById("consultoras").innerHTML = CONFIG.consultoras.map(c =>
-    `<a class="btn btn-outline" href="${wa(c.whatsapp)}" target="_blank" rel="noreferrer">${icoWa} Falar com ${c.nome}</a>`).join("");
+  // Fale conosco: abre o formulário (lead.js) em vez de ir direto ao WhatsApp
+  document.getElementById("consultoras").innerHTML = `<button type="button" class="btn btn-solid" data-lead>${icoWa} Fale conosco</button>`;
+  document.addEventListener("click", e => { const b = e.target.closest("[data-lead]"); if (b && window.VivaLead) { e.preventDefault(); VivaLead.abrir(); } });
 
   // ============ VITRINE: passa por todas as peças de pecas.js, em ordem aleatória ============
   (function vitrine() {

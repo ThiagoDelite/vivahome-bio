@@ -293,6 +293,7 @@
 
 <footer>© <span id="ano"></span> Vivá Home Móveis e Decorações</footer>
 
+<script src="lead.js"></script>
 <script src="pecas.js"></script>
 <script>
   const wa = (n) => `https://wa.me/${n}?text=${encodeURIComponent(CONFIG.mensagemWhats)}`;
@@ -300,8 +301,9 @@
   document.querySelectorAll(".js-mapa").forEach(a => a.href = CONFIG.mapa);
   document.querySelectorAll(".js-insta").forEach(a => a.href = `https://www.instagram.com/${CONFIG.instagram}/`);
   document.querySelectorAll(".js-insta-txt").forEach(s => s.textContent = "@" + CONFIG.instagram);
-  document.getElementById("consultoras").innerHTML = CONFIG.consultoras.map(c =>
-    `<a class="btn btn-outline" href="${wa(c.whatsapp)}" target="_blank" rel="noreferrer">${icoWa} Falar com ${c.nome}</a>`).join("");
+  // Fale conosco: abre o formulário (lead.js) em vez de ir direto ao WhatsApp
+  document.getElementById("consultoras").innerHTML = `<button type="button" class="btn btn-solid" data-lead>${icoWa} Fale conosco</button>`;
+  document.addEventListener("click", e => { const b = e.target.closest("[data-lead]"); if (b && window.VivaLead) { e.preventDefault(); VivaLead.abrir(); } });
 
   // Lista de peças: fica no arquivo pecas.js (compartilhado com a página inicial)
   const PRODUTOS = (window.PRODUTOS || []).slice();
@@ -331,9 +333,8 @@
       document.getElementById("ficha-nome").textContent = p.nome;
       const fd = document.getElementById("ficha-design"); fd.textContent = p.design ? `Design ${p.design}` : ""; fd.hidden = !p.design;
       document.getElementById("ficha-desc").textContent = p.texto || "Fale com uma consultora para conhecer os detalhes, tecidos e acabamentos desta peça.";
-      const msg = `Olá! Vi o ${p.nome} no site da Vivá Home e gostaria de mais informações.`;
-      document.getElementById("ficha-btns").innerHTML = CONFIG.consultoras.map(c =>
-        `<a class="btn btn-solid" href="https://wa.me/${c.whatsapp}?text=${encodeURIComponent(msg)}" target="_blank" rel="noreferrer">${icoWa} Falar com ${c.nome}</a>`).join("");
+      document.getElementById("ficha-btns").innerHTML = `<button type="button" class="btn btn-solid" id="ficha-interesse">${icoWa} Tenho interesse</button>`;
+      document.getElementById("ficha-interesse").onclick = () => { ficha.close(); if (window.VivaLead) VivaLead.abrir({ produto: p.nome }); };
       ficha.showModal();
     });
     document.getElementById("fechar").addEventListener("click", () => ficha.close());

@@ -128,6 +128,16 @@
   .faltam b { color: var(--ink); font-weight: 500; }
   .hist { font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
 
+  .lead-card { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 12px; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); background: none; width: 100%; text-align: left; cursor: pointer; }
+  .lead-card h3 { margin: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+  .lead-card p { margin: 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; grid-column: 1; }
+  .lead-card .selo { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
+  .selo.novo { border-color: #c9a227; color: var(--ink); }
+  .selo.contato, .selo.visita { border-color: var(--muted); color: var(--ink); }
+  .selo.venda { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+  .selo.perdido { color: var(--muted); text-decoration: line-through; }
+  .contatos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .contatos a { text-decoration: none; }
   /* Visualizador */
   .visor { position: fixed; inset: 0; z-index: 60; background: #000; color: #fff; display: grid; grid-template-rows: auto minmax(0,1fr) auto; padding: env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px); }
   .visor-topo { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; font-size: 12px; letter-spacing: .12em; }
@@ -249,6 +259,7 @@
   </div></header>
   <nav class="nav-interna" aria-label="Navegação da área interna"><div class="wrap" id="nav-interna">
     <button type="button" data-area="visao" aria-current="page">Visão geral</button>
+    <button type="button" data-area="leads">Leads</button>
     <button type="button" data-area="catalogo">Catálogo</button>
     <button type="button" data-area="estoque">Estoque</button>
   </div></nav>
@@ -265,6 +276,22 @@
       <div class="area-actions"><button type="button" class="btn cheio" data-ir="catalogo">Conferir catálogo</button><button type="button" class="btn" data-ir="estoque">Estoque do showroom</button></div>
       <h2 class="secao">Decisões da loja</h2>
       <div id="decisoes"><div class="vazio"><span class="girando"></span></div></div>
+    </section>
+    <section id="area-leads" hidden aria-labelledby="titulo-leads">
+      <div class="area-intro"><span class="caps muted">Site · Fale conosco</span><h1 id="titulo-leads">Leads</h1><p>Quem deixou nome, WhatsApp e e-mail no site. Atualize a etapa e a consultora responsável a cada contato.</p></div>
+      <div class="area-cards quatro" aria-label="Resumo dos leads">
+        <div><span class="caps muted">Total</span><strong id="l-total">—</strong></div>
+        <div><span class="caps muted">Últimos 7 dias</span><strong id="l-7d">—</strong></div>
+        <div><span class="caps muted">Sem contato</span><strong id="l-novos">—</strong></div>
+        <div><span class="caps muted">Vendas</span><strong id="l-vendas">—</strong></div>
+      </div>
+      <div id="l-origens" class="faltam"></div>
+      <div class="pilha"><input class="busca" id="l-busca" type="search" placeholder="Buscar por nome, telefone, e-mail ou peça" aria-label="Buscar leads"></div>
+      <div class="chips" id="l-chips"></div>
+      <div class="filtros"><select id="l-resp" aria-label="Consultora"></select><button type="button" class="btn" id="l-exportar">Exportar</button></div>
+      <div id="l-avisos"></div>
+      <div class="lista" id="l-lista"></div>
+      <div class="vazio" id="l-vazio"><strong>Carregando leads</strong><span class="girando"></span></div>
     </section>
     <section id="area-catalogo" hidden aria-labelledby="titulo-catalogo">
       <div class="area-intro"><span class="caps muted">Vivá Objetos · 45 peças</span><h1 id="titulo-catalogo">Catálogo para aprovação</h1><p>Toque numa peça para conferir fotos, nome, preço, estoque e medidas da embalagem. Tudo é salvo na hora.</p></div>
@@ -322,7 +349,7 @@
   const sb = configurado && window.supabase ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
 
   let itens = [], filtro = "Todos", termo = "", carregou = false, urls = {};
-  const areas = ["visao", "catalogo", "estoque"];
+  const areas = ["visao", "leads", "catalogo", "estoque"];
   function mostrarArea(area) {
     if (!areas.includes(area)) return;
     areas.forEach(a => { $("area-" + a).hidden = a !== area; });
@@ -349,7 +376,7 @@
   });
   $("btn-sair").addEventListener("click", async () => { if (sb) await sb.auth.signOut(); itens = []; mostrarLogin(); });
   function mostrarLogin() { $("tela-app").hidden = true; $("tela-login").hidden = false; fecharPainel(); }
-  function mostrarApp() { $("tela-login").hidden = true; $("tela-app").hidden = false; carregar(); carregarCatalogo(); }
+  function mostrarApp() { $("tela-login").hidden = true; $("tela-app").hidden = false; carregar(); carregarCatalogo(); carregarLeads(); }
 
   // ---------- Dados ----------
   async function carregar() {
@@ -364,7 +391,7 @@
     const { data } = await sb.storage.from("fotos").createSignedUrls(caminhos, 60 * 60 * 6);
     (data || []).forEach(d => { if (d.signedUrl) urls[d.path] = d.signedUrl; });
   }
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && sb && !$("tela-app").hidden && $("painel").hidden) { carregar(); carregarCatalogo(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && sb && !$("tela-app").hidden && $("painel").hidden) { carregar(); carregarCatalogo(); carregarLeads(); } });
 
   // ---------- Fotos ----------
   function reduzir(file, max = 1600, q = 0.82) {
@@ -872,6 +899,98 @@
     const csv = "﻿" + [cab.map(cel).join(";"), ...linhas].join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = `catalogo-viva-objetos-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  // =================== LEADS DO SITE ===================
+  const LST = { novo: "Novo", contato: "Em contato", visita: "Visita marcada", venda: "Venda", perdido: "Perdido" };
+  const RESP = ["Patrícia", "Gabriela"];
+  let leads = [], lFiltro = "todos", lTermo = "", lResp = "", lCarregou = false;
+  async function carregarLeads() {
+    const { data, error } = await sb.from("leads").select("*").order("criado_em", { ascending: false }).limit(2000);
+    lCarregou = true;
+    if (error) { const falta = /does not exist|relation|schema cache/i.test(error.message || "");
+      $("l-avisos").innerHTML = `<div class="aviso erro">${falta ? "A tabela de leads ainda não foi criada no banco." : "Não foi possível carregar os leads. Verifique a internet."}</div>`; }
+    else { leads = data || []; $("l-avisos").innerHTML = ""; }
+    renderLeads();
+  }
+  const origemDe = (l) => l.utm_source || (l.gclid ? "google" : l.fbclid ? "facebook" : /instagram/i.test(l.referencia || "") ? "instagram" : /google\./i.test(l.referencia || "") ? "google (orgânico)" : l.referencia ? "outro site" : "direto");
+  const quandoLead = (iso) => new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+  function renderLeads() {
+    const semana = Date.now() - 7 * 864e5;
+    $("l-total").textContent = lCarregou ? leads.length : "—";
+    $("l-7d").textContent = lCarregou ? leads.filter(l => new Date(l.criado_em) >= semana).length : "—";
+    $("l-novos").textContent = lCarregou ? leads.filter(l => l.status === "novo").length : "—";
+    const vendas = leads.filter(l => l.status === "venda").length;
+    $("l-vendas").textContent = lCarregou ? (leads.length ? `${vendas} · ${Math.round(vendas / leads.length * 100)}%` : "0") : "—";
+    const orig = {}; leads.forEach(l => { const o = origemDe(l); orig[o] = (orig[o] || 0) + 1; });
+    $("l-origens").innerHTML = leads.length ? "<b>Origem:</b> " + Object.entries(orig).sort((a, b) => b[1] - a[1]).map(([o, n]) => `${esc(o)} ${n}`).join(" · ") : "";
+    const sel = $("l-resp");
+    if (!sel.options.length) sel.innerHTML = `<option value="">Todas as consultoras</option>` + RESP.map(r => `<option>${r}</option>`).join("") + `<option value="-">Sem consultora</option>`;
+    const passa = (l, f) => f === "todos" || l.status === f;
+    $("l-chips").innerHTML = [["todos", "Todos"], ...Object.entries(LST)].map(([k, r]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${k === lFiltro}">${r}<small>${leads.filter(l => passa(l, k)).length}</small></button>`).join("");
+    const t = norm(lTermo), td = lTermo.replace(/\D/g, "");
+    const lista = leads.filter(l => passa(l, lFiltro))
+      .filter(l => !lResp || (lResp === "-" ? !l.responsavel : l.responsavel === lResp))
+      .filter(l => !t || norm([l.nome, l.email, l.produto].join(" ")).includes(t) || (td.length > 3 && (l.telefone || "").includes(td)));
+    $("l-lista").innerHTML = lista.map(l => `<button type="button" class="lead-card" data-l="${l.id}">
+      <h3>${esc(l.nome)}</h3><span class="selo ${l.status}">${LST[l.status] || l.status}</span>
+      <p>${esc(quandoLead(l.criado_em))} · ${esc(origemDe(l))}${l.responsavel ? " · " + esc(l.responsavel) : ""}</p>
+      ${l.produto ? `<p>Peça: ${esc(l.produto)}</p>` : ""}</button>`).join("");
+    const v = $("l-vazio"); v.hidden = lCarregou && lista.length > 0;
+    v.innerHTML = !lCarregou ? `<strong>Carregando leads</strong><span class="girando"></span>` : !leads.length ? `<strong>Nenhum lead ainda</strong>Os contatos do botão "Fale conosco" do site aparecem aqui.` : `<strong>Nada encontrado</strong>Ajuste a busca ou o filtro.`;
+  }
+  $("l-chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { lFiltro = b.dataset.f; renderLeads(); } });
+  $("l-busca").addEventListener("input", e => { lTermo = e.target.value; renderLeads(); });
+  $("l-resp").addEventListener("change", e => { lResp = e.target.value; renderLeads(); });
+  $("l-lista").addEventListener("click", e => { const b = e.target.closest(".lead-card"); if (b) abrirLead(Number(b.dataset.l)); });
+
+  function abrirLead(id) {
+    const l = leads.find(x => x.id === id); if (!l) return;
+    abrirPainel("Lead");
+    const dig = (l.telefone || "").replace(/\D/g, "");
+    const tel = dig.length >= 12 ? `(${dig.slice(2, 4)}) ${dig.slice(4, -4)}-${dig.slice(-4)}` : l.telefone;
+    const primeiro = (l.nome || "").split(" ")[0];
+    const msg = encodeURIComponent(`Olá, ${primeiro}! Aqui é da Vivá Home. Recebemos seu contato pelo site${l.produto ? " sobre " + l.produto : ""}. Como posso te ajudar?`);
+    const orig = [l.utm_source && "fonte: " + l.utm_source, l.utm_medium && "mídia: " + l.utm_medium, l.utm_campaign && "campanha: " + l.utm_campaign, l.utm_content && "anúncio: " + l.utm_content, l.gclid && "Google Ads (gclid)", l.fbclid && "Meta (fbclid)"].filter(Boolean).join(" · ");
+    corpo.innerHTML = `
+      <div class="ficha-topo"><span class="caps muted">${esc(quandoLead(l.criado_em))}</span><h2>${esc(l.nome)}</h2></div>
+      <dl class="atual"><dt>WhatsApp</dt><dd>${esc(tel)}</dd><dt>E-mail</dt><dd>${esc(l.email)}</dd>${l.produto ? `<dt>Peça</dt><dd>${esc(l.produto)}</dd>` : ""}
+        <dt>Origem</dt><dd>${esc(origemDe(l))}${orig ? `<br><span class="muted" style="font-size:12px">${esc(orig)}</span>` : ""}</dd><dt>Página</dt><dd>${esc(l.pagina || "")}${l.entrada && l.entrada !== l.pagina ? ` (entrou por ${esc(l.entrada)})` : ""}</dd></dl>
+      <div class="contatos"><a class="btn cheio" href="https://wa.me/${dig}?text=${msg}" target="_blank" rel="noreferrer">WhatsApp</a><a class="btn" href="mailto:${esc(l.email)}">E-mail</a></div>
+      <div class="bloco"><div class="rot"><span>Etapa</span></div>${opc("status", Object.entries(LST), l.status)}</div>
+      <div class="bloco"><div class="rot"><span>Consultora responsável</span></div>${opc("responsavel", RESP.map(r => [r, r]), l.responsavel)}</div>
+      <div class="bloco"><div class="rot"><span>Observações do atendimento</span></div><textarea data-campo="obs" placeholder="O que foi conversado, próximos passos">${esc(l.obs || "")}</textarea></div>
+      <p class="muted" style="font-size:12px;margin:0" id="ld-ult">${l.atualizado_em ? `Última alteração: ${esc(quem(l.atualizado_por))} · ${esc(quando(l.atualizado_em))}` : ""}</p>
+      <div class="salvo" id="ld-salvo" style="opacity:0">Salvo</div>`;
+    let t = null, pend = {};
+    const salvar = async (patch, redesenhar) => {
+      Object.assign(l, patch); Object.assign(pend, patch); renderLeads();
+      clearTimeout(t); t = setTimeout(async () => {
+        const envio = pend; pend = {};
+        const { data: { session } } = await sb.auth.getSession();
+        const extra = { atualizado_em: new Date().toISOString(), atualizado_por: session && session.user ? session.user.email : null };
+        const { error } = await sb.from("leads").update({ ...envio, ...extra }).eq("id", l.id);
+        if (error) Object.assign(pend, envio);
+        const s = $("ld-salvo"); if (!s) return;
+        if (error) { s.textContent = "Não salvou · verifique a internet"; s.style.opacity = 1; return; }
+        Object.assign(l, extra); s.textContent = "Salvo"; s.style.opacity = 1; setTimeout(() => { if (s) s.style.opacity = 0; }, 1400);
+        const u = $("ld-ult"); if (u) u.textContent = `Última alteração: ${quem(l.atualizado_por)} · ${quando(l.atualizado_em)}`;
+      }, redesenhar ? 100 : 900);
+    };
+    corpo.querySelectorAll(".opcoes[data-campo]").forEach(g => g.addEventListener("click", e => {
+      const b = e.target.closest("button[data-v]"); if (!b) return;
+      g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      salvar({ [g.dataset.campo]: b.dataset.v }, true);
+    }));
+    corpo.querySelector('textarea[data-campo="obs"]').addEventListener("input", e => salvar({ obs: e.target.value.trim() }, false));
+  }
+  $("l-exportar").addEventListener("click", () => {
+    const cab = ["Data", "Nome", "WhatsApp", "E-mail", "Peça", "Origem", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "fbclid", "Página", "Entrada", "Referência", "Etapa", "Consultora", "Observações"];
+    const cel = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const linhas = leads.map(l => [quandoLead(l.criado_em), l.nome, l.telefone, l.email, l.produto, origemDe(l), l.utm_source, l.utm_medium, l.utm_campaign, l.utm_content, l.utm_term, l.gclid, l.fbclid, l.pagina, l.entrada, l.referencia, LST[l.status], l.responsavel, l.obs].map(cel).join(";"));
+    const csv = "﻿" + [cab.map(cel).join(";"), ...linhas].join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = `leads-viva-home-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
   });
 
   // ---------- Início ----------
