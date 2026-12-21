@@ -325,7 +325,7 @@
       <div class="vazio" id="l-vazio"><strong>Carregando leads</strong><span class="girando"></span></div>
     </section>
     <section id="area-catalogo" hidden aria-labelledby="titulo-catalogo">
-      <div class="area-intro"><span class="caps muted">Vivá Objetos · 55 peças</span><h1 id="titulo-catalogo">Catálogo para aprovação</h1><p>Toque numa peça para conferir fotos, nome, preço, estoque e medidas da embalagem. Tudo é salvo na hora.</p></div>
+      <div class="area-intro"><span class="caps muted">Vivá Objetos · 58 peças</span><h1 id="titulo-catalogo">Catálogo para aprovação</h1><p>Toque numa peça para conferir fotos, nome, preço, estoque e medidas da embalagem. Tudo é salvo na hora.</p></div>
       <div class="pilha"><input class="busca" id="c-busca" type="search" placeholder="Buscar por nome, número ou SKU" aria-label="Buscar no catálogo"></div>
       <div class="chips" id="c-chips"></div>
       <p class="falta-rot">O que falta</p>
@@ -664,7 +664,7 @@
   const FILTROS = [["todas", "Todas"], ["pendente", "Pendentes"], ["andamento", "Em andamento"], ["duvida", "Com dúvida"], ["revisada", "Revisadas"], ["na_loja", "Na loja"]];
   let pecas = [], decisoes = [], cFiltro = "todas", cTermo = "", cCat = "", cCarregou = false;
   const pad = (n) => String(n).padStart(2, "0");
-  const fotoURL = (p) => `/catalogo/peca-${pad(p)}.jpg?v=3`;
+  const fotoURL = (p) => `/catalogo/peca-${pad(p)}.jpg?v=4`;
   const tile = (p, n, k) => `<span class="ftile" style="background-image:url('${fotoURL(p)}');background-size:${n * 100}% 100%;background-position:${n > 1 ? ((k - 1) / (n - 1)) * 100 : 0}% 0"></span>`;
   const quem = (email) => { const u = String(email || "").split("@")[0]; return u ? u.split(/[._-]/).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(" ") : "—"; };
   const quando = (iso) => iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
@@ -707,7 +707,7 @@
     if (a.error) {
       const falta = /does not exist|relation|schema cache/i.test(a.error.message || "");
       $("c-avisos").innerHTML = `<div class="aviso erro">${falta ? "O catálogo ainda não foi criado no banco. Rode o arquivo catalogo-configuracao.sql no Supabase." : "Não foi possível carregar o catálogo. Verifique a internet."}</div>`;
-    } else { const ORD = { 54: 2.1, 55: 2.2 }; pecas = (a.data || []).sort((x, y) => (ORD[x.peca] || x.peca) - (ORD[y.peca] || y.peca)); $("c-avisos").innerHTML = ""; }
+    } else { const ORD = { 54: 2.1, 55: 2.2, 56: 4.1, 57: 4.2, 58: 4.3 }; pecas = (a.data || []).sort((x, y) => (ORD[x.peca] || x.peca) - (ORD[y.peca] || y.peca)); $("c-avisos").innerHTML = ""; }
     if (!b.error) decisoes = b.data || [];
     renderCatalogo(); renderVisao();
   }
@@ -729,7 +729,7 @@
   }
 
   function renderVisao() {
-    const c = (s) => pecas.filter(p => p.status === s).length, total = pecas.length || 55;
+    const c = (s) => pecas.filter(p => p.status === s).length, total = pecas.length || 58;
     const rev = c("revisada") + c("na_loja");
     $("v-revisadas").textContent = cCarregou ? `${rev}/${total}` : "—";
     $("v-andamento").textContent = cCarregou ? c("andamento") : "—";
