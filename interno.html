@@ -107,6 +107,12 @@
   .grade-fotos button span.n { position: absolute; left: 0; bottom: 0; background: var(--bg); color: var(--ink); font-size: 10px; padding: 1px 5px; }
   .grade-fotos button.tirar .ftile { opacity: .28; }
   .grade-fotos button.tirar::after { content: "TIRAR"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 10px; font-weight: 600; letter-spacing: .18em; color: var(--danger); }
+  .lixeira { border-top: 1px solid var(--line); padding-top: 10px; }
+  .lixeira summary { cursor: pointer; font-size: 10px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); list-style: none; }
+  .lixeira summary::before { content: "🗑  "; }
+  .lixeira summary::-webkit-details-marker { display: none; }
+  .lixeira .ftile { opacity: .45; }
+  .lixeira .volta { position: absolute; top: 0; right: 0; left: 0; text-align: center; background: var(--ink); color: var(--on-ink); font-size: 9px; letter-spacing: .08em; padding: 2px 5px; }
   .grade-fotos button.capa { outline: 2px solid var(--ink); outline-offset: -2px; }
   .grade-fotos button.capa span.n::after { content: " · capa"; }
   .bloco { border: 1px solid var(--line); padding: 16px; display: grid; gap: 12px; }
@@ -784,7 +790,7 @@
   $("c-lista").addEventListener("click", e => { const b = e.target.closest(".card-cat"); if (b) abrirFicha(Number(b.dataset.p)); });
 
   // ---------- Ficha ----------
-  let fp = null, salvarTimer = null, pendente = {};
+  let fp = null, salvarTimer = null, pendente = {}, lixeiraAberta = false;
   function abrirFicha(n) {
     fp = pecas.find(p => p.peca === n); if (!fp) return;
     fp.ficha = fp.ficha || {}; pendente = {};
@@ -803,9 +809,13 @@
       <dl class="atual"><dt>Preço no site</dt><dd>${esc(p.preco_site)}</dd><dt>Estoque no site</dt><dd>${esc(p.estoque_site)}</dd><dt>SKU</dt><dd>${esc(p.sku)}</dd></dl>
       ${p.confirmar ? `<div class="confirmar-box"><b>PARA CONFIRMAR</b>${esc(p.confirmar)}</div>` : ""}
 
-      <div class="bloco"><div class="rot"><span>Fotos (${n}) · toque para ampliar</span>${feito(f.fotos_ok)}</div>
-        <div class="grade-fotos" id="fx-grade">${Array.from({ length: n }, (_, i) => i + 1).map(k => `<button type="button" data-k="${k}" class="${tirar.has(k) ? "tirar" : ""} ${capa === k ? "capa" : ""}" aria-label="Foto ${k}">${tile(p.peca, n, k)}<span class="n">${k}</span></button>`).join("")}</div>
-        <p class="faltam" style="margin:0">${tirar.size ? `Tirar: ${[...tirar].sort((a, b) => a - b).join(", ")} · ` : ""}Capa: foto ${capa}</p>
+      <div class="bloco"><div class="rot"><span>Fotos no site (${n - tirar.size}) · toque para ampliar</span>${feito(f.fotos_ok)}</div>
+        <div class="grade-fotos" id="fx-grade">${Array.from({ length: n }, (_, i) => i + 1).filter(k => !tirar.has(k)).map(k => `<button type="button" data-k="${k}" class="${capa === k ? "capa" : ""}" aria-label="Foto ${k}">${tile(p.peca, n, k)}<span class="n">${k}</span></button>`).join("")}</div>
+        ${tirar.size ? `<details class="lixeira" ${lixeiraAberta ? "open" : ""}><summary>Lixeira · ${tirar.size} foto${tirar.size > 1 ? "s" : ""} fora do site</summary>
+          <p class="faltam" style="margin:8px 0">Toque numa foto para trazer de volta.</p>
+          <div class="grade-fotos" id="fx-lixo">${[...tirar].sort((a, b) => a - b).map(k => `<button type="button" data-r="${k}" aria-label="Recuperar foto ${k}">${tile(p.peca, n, k)}<span class="n">${k}</span><span class="volta">↺ Recuperar</span></button>`).join("")}</div>
+          <div class="opcoes" style="margin-top:10px"><button type="button" id="fx-lixo-tudo">Recuperar todas</button></div></details>` : ""}
+        <p class="faltam" style="margin:0">Capa: foto ${capa}</p>
         <div class="opcoes"><button type="button" id="fx-fotosok" aria-pressed="${!!f.fotos_ok}">${f.fotos_ok ? "Fotos conferidas" : "Marcar fotos como conferidas"}</button></div></div>
 
       <div class="bloco"><div class="rot"><span>Nome no site</span>${feito(f.nome_acao === "manter" || (f.nome_acao === "trocar" && f.nome_novo))}</div>
@@ -865,6 +875,10 @@
     $("fx-fotosok").onclick = () => mudar({ fotos_ok: !fp.ficha.fotos_ok }, true);
     corpo.querySelectorAll("[data-usar]").forEach(b => b.onclick = () => mudar(temPreco(fp) ? { preco_acao: "novo", preco_novo: b.dataset.usar } : { preco_novo: b.dataset.usar }, true));
     $("fx-grade").onclick = (e) => { const b = e.target.closest("button[data-k]"); if (b) abrirVisor(Number(b.dataset.k)); };
+    const lx = corpo.querySelector(".lixeira"); if (lx) lx.addEventListener("toggle", () => { lixeiraAberta = lx.open; });
+    if ($("fx-lixo")) $("fx-lixo").onclick = (e) => { const b = e.target.closest("button[data-r]"); if (!b) return;
+      const s = new Set(fp.ficha.fotos_tirar || []); s.delete(Number(b.dataset.r)); mudar({ fotos_tirar: [...s].sort((a, c) => a - c) }, true); };
+    if ($("fx-lixo-tudo")) $("fx-lixo-tudo").onclick = () => mudar({ fotos_tirar: [] }, true);
     corpo.querySelectorAll("[data-st]").forEach(b => b.onclick = () => mudarStatus(b.dataset.st));
     $("fx-ant").onclick = () => irPara(-1); $("fx-prox").onclick = () => irPara(1);
   }
