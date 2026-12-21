@@ -182,6 +182,17 @@
   .chip { flex: none; height: 36px; padding: 0 14px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; font-size: 10px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; }
   .chip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
   .chip small { margin-left: 6px; opacity: .7; }
+  .falta-rot { margin: 18px 0 0; font-size: 10px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+  .chips.falta .chip { border-color: #c9a227; color: var(--ink); }
+  .chips.falta .chip[aria-pressed="true"] { background: #c9a227; border-color: #c9a227; color: #111; }
+  .chips.falta .chip.zero { border-color: var(--line); color: var(--muted); }
+  .faltas-v { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 12px; }
+  .faltas-v button { background: var(--bg); border: 0; padding: 14px 12px; text-align: left; cursor: pointer; color: var(--ink); display: grid; gap: 4px; }
+  .faltas-v button strong { font-size: 24px; font-weight: 300; font-variant-numeric: tabular-nums; }
+  .faltas-v button span { font-size: 10px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .faltas-v button.tem strong { color: #a8850f; }
+  .card-cat .falta-linha { color: #a8850f; font-size: 11px; }
+  @media (min-width: 700px) { .faltas-v { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .aviso { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; }
   .aviso.erro { border-color: var(--danger); color: var(--danger); }
 
@@ -274,6 +285,9 @@
       </div>
       <div class="barra" aria-hidden="true"><i id="v-barra1"></i><i class="leve" id="v-barra2"></i></div>
       <div class="area-actions"><button type="button" class="btn cheio" data-ir="catalogo">Conferir catálogo</button><button type="button" class="btn" data-ir="estoque">Estoque do showroom</button></div>
+      <h2 class="secao">O que falta nas peças</h2>
+      <p class="muted" style="margin:6px 0 0;font-size:13px">Toque num item para ver as peças no catálogo.</p>
+      <div class="faltas-v" id="v-faltas"></div>
       <h2 class="secao">Decisões da loja</h2>
       <div id="decisoes"><div class="vazio"><span class="girando"></span></div></div>
     </section>
@@ -297,6 +311,8 @@
       <div class="area-intro"><span class="caps muted">Vivá Objetos · 53 peças</span><h1 id="titulo-catalogo">Catálogo para aprovação</h1><p>Toque numa peça para conferir fotos, nome, preço, estoque e medidas da embalagem. Tudo é salvo na hora.</p></div>
       <div class="pilha"><input class="busca" id="c-busca" type="search" placeholder="Buscar por nome, número ou SKU" aria-label="Buscar no catálogo"></div>
       <div class="chips" id="c-chips"></div>
+      <p class="falta-rot">O que falta</p>
+      <div class="chips falta" id="c-falta"></div>
       <div class="filtros"><select id="c-cat" aria-label="Categoria"></select><button type="button" class="btn" id="c-exportar">Exportar</button></div>
       <div id="c-avisos"></div>
       <div class="lista" id="c-lista"></div>
@@ -636,6 +652,20 @@
   const quem = (email) => { const u = String(email || "").split("@")[0]; return u ? u.split(/[._-]/).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(" ") : "—"; };
   const quando = (iso) => iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
   const temPreco = (p) => /R\$/.test(p.preco_site || "");
+  const vz = (v) => v === undefined || v === null || String(v).trim() === "";
+  const fechada = (p) => p.status === "revisada" || p.status === "na_loja";
+  // O que falta: cada item é um filtro do catálogo
+  const FALTAS = [
+    ["preco", "Sem preço", "Sem preço", (p, f) => !temPreco(p) && vz(f.preco_novo)],
+    ["envio", "Sem dados de envio", "Envio", (p, f) => vz(f.peso) || vz(f.caixa_c) || vz(f.caixa_l) || vz(f.caixa_a)],
+    ["estoque", "Sem estoque", "Estoque", (p, f) => vz(f.estoque)],
+    ["fotos", "Fotos a conferir", "Fotos", (p, f) => !f.fotos_ok],
+    ["texto", "Texto a aprovar", "Texto", (p, f) => !f.texto_acao || (f.texto_acao === "corrigir" && vz(f.texto_correcao))],
+    ["duvida", "Dúvida sem resposta", "Dúvida", (p, f) => !!p.confirmar && vz(f.obs)]
+  ];
+  const falta = (p, k) => { const x = FALTAS.find(a => a[0] === k); return !!x && !fechada(p) && x[3](p, p.ficha || {}); };
+  const faltasDe = (p) => fechada(p) ? [] : FALTAS.filter(a => a[3](p, p.ficha || {})).map(a => a[2]);
+  let cFalta = "";
 
   async function carregarCatalogo() {
     const [a, b] = await Promise.all([
@@ -676,6 +706,8 @@
     $("v-naloja").textContent = cCarregou ? c("na_loja") : "—";
     $("v-barra1").style.width = (c("na_loja") / total * 100) + "%";
     $("v-barra2").style.width = (c("revisada") / total * 100) + "%";
+    $("v-faltas").innerHTML = FALTAS.map(([k, r]) => { const n = pecas.filter(p => falta(p, k)).length;
+      return `<button type="button" data-k="${k}" class="${n ? "tem" : ""}"><strong>${cCarregou ? n : "—"}</strong><span>${r}</span></button>`; }).join("");
     $("decisoes").innerHTML = decisoes.length ? decisoes.map(d => `<div class="decisao"><b>${esc(d.codigo)}</b>
       <div><h3>${esc(d.assunto)}</h3><p>${esc(d.pergunta)}</p></div>
       <textarea data-dec="${esc(d.codigo)}" placeholder="Resposta">${esc(d.resposta || "")}</textarea>
@@ -704,13 +736,15 @@
     const passa = (p, f) => f === "todas" || (f === "duvida" ? !!p.confirmar && p.status !== "na_loja" && p.status !== "revisada" : p.status === f);
     $("c-chips").innerHTML = FILTROS.map(([k, r]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${k === cFiltro}">${r}<small>${pecas.filter(p => passa(p, k)).length}</small></button>`).join("");
     const t = norm(cTermo);
-    const lista = pecas.filter(p => passa(p, cFiltro)).filter(p => !cCat || p.categoria === cCat)
+    $("c-falta").innerHTML = FALTAS.map(([k, r]) => { const n = pecas.filter(p => passa(p, cFiltro) && falta(p, k)).length;
+      return `<button type="button" class="chip${n ? "" : " zero"}" data-k="${k}" aria-pressed="${k === cFalta}">${r}<small>${n}</small></button>`; }).join("");
+    const lista = pecas.filter(p => passa(p, cFiltro)).filter(p => !cFalta || falta(p, cFalta)).filter(p => !cCat || p.categoria === cCat)
       .filter(p => !t || norm([pad(p.peca), p.peca, p.nome, p.sku, p.ficha && p.ficha.nome_novo].join(" ")).includes(t));
     $("c-lista").innerHTML = lista.map(p => {
       const f = p.ficha || {}, capa = Number(f.capa) || 1;
       const preco = f.preco_acao === "novo" || (!temPreco(p) && f.preco_novo) ? (f.preco_novo ? "R$ " + f.preco_novo : "") : p.preco_site;
       return `<button type="button" class="card-cat" data-p="${p.peca}">${tile(p.peca, p.n_fotos, capa)}
-        <span style="min-width:0"><p>${pad(p.peca)} · ${esc(p.categoria)}</p><h3>${p.confirmar && p.status !== "revisada" && p.status !== "na_loja" ? '<span class="ponto" title="Tem dúvida para confirmar"></span>' : ""}${esc(f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome)}</h3><p>${esc(preco || "sem preço")}</p></span>
+        <span style="min-width:0"><p>${pad(p.peca)} · ${esc(p.categoria)}</p><h3>${p.confirmar && p.status !== "revisada" && p.status !== "na_loja" ? '<span class="ponto" title="Tem dúvida para confirmar"></span>' : ""}${esc(f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome)}</h3><p>${esc(preco || "sem preço")}</p>${faltasDe(p).length ? `<p class="falta-linha">Falta: ${esc(faltasDe(p).join(", "))}</p>` : ""}</span>
         <span class="selo ${p.status}">${ST[p.status] || p.status}</span></button>`;
     }).join("");
     const v = $("c-vazio"); v.hidden = cCarregou && lista.length > 0;
@@ -719,6 +753,9 @@
   $("c-chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { cFiltro = b.dataset.f; renderCatalogo(); } });
   $("c-busca").addEventListener("input", e => { cTermo = e.target.value; renderCatalogo(); });
   $("c-cat").addEventListener("change", e => { cCat = e.target.value; renderCatalogo(); });
+  $("c-falta").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { cFalta = cFalta === b.dataset.k ? "" : b.dataset.k; renderCatalogo(); } });
+  $("v-faltas").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return;
+    cFalta = b.dataset.k; cFiltro = "todas"; cCat = ""; cTermo = ""; $("c-busca").value = ""; renderCatalogo(); mostrarArea("catalogo"); window.scrollTo(0, 0); });
   $("c-lista").addEventListener("click", e => { const b = e.target.closest(".card-cat"); if (b) abrirFicha(Number(b.dataset.p)); });
 
   // ---------- Ficha ----------
