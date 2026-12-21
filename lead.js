@@ -1,4 +1,4 @@
-/* Vivá Home · Formulário "Fale conosco"
+/* Vivá Home · Formulário "Entre em contato"
    Grava o contato no Supabase (tabela leads) e leva a pessoa para /obrigado.
    Usado em index.html e produtos.html: VivaLead.abrir() ou VivaLead.abrir({ produto: "Nome da peça" }). */
 (function () {
@@ -45,7 +45,7 @@
   const dlg = document.createElement("dialog");
   dlg.className = "vl-dlg"; dlg.setAttribute("aria-labelledby", "vl-titulo");
   dlg.innerHTML = `<form class="vl-in" id="vl-form" novalidate>
-    <div class="vl-topo"><div><p>Atendimento</p><h2 id="vl-titulo">Fale conosco</h2></div><button type="button" class="vl-x" id="vl-fechar" aria-label="Fechar">×</button></div>
+    <div class="vl-topo"><div><p>Atendimento</p><h2 id="vl-titulo">Entre em contato</h2></div><button type="button" class="vl-x" id="vl-fechar" aria-label="Fechar">×</button></div>
     <p class="vl-sub">Deixe seus dados e uma de nossas consultoras entra em contato.</p>
     <p class="vl-peca" id="vl-peca" hidden></p>
     <div class="vl-campo"><label for="vl-nome">Nome</label><input id="vl-nome" name="nome" autocomplete="name" required maxlength="120"></div>

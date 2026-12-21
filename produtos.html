@@ -301,8 +301,8 @@
   document.querySelectorAll(".js-mapa").forEach(a => a.href = CONFIG.mapa);
   document.querySelectorAll(".js-insta").forEach(a => a.href = `https://www.instagram.com/${CONFIG.instagram}/`);
   document.querySelectorAll(".js-insta-txt").forEach(s => s.textContent = "@" + CONFIG.instagram);
-  // Fale conosco: abre o formulário (lead.js) em vez de ir direto ao WhatsApp
-  document.getElementById("consultoras").innerHTML = `<button type="button" class="btn btn-solid" data-lead>${icoWa} Fale conosco</button>`;
+  // Entre em contato: abre o formulário (lead.js) em vez de ir direto ao WhatsApp
+  document.getElementById("consultoras").innerHTML = `<button type="button" class="btn btn-solid" data-lead>${icoWa} Entre em contato</button>`;
   document.addEventListener("click", e => { const b = e.target.closest("[data-lead]"); if (b && window.VivaLead) { e.preventDefault(); VivaLead.abrir(); } });
 
   // Lista de peças: fica no arquivo pecas.js (compartilhado com a página inicial)
