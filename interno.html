@@ -182,6 +182,17 @@
   .chip { flex: none; height: 36px; padding: 0 14px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; font-size: 10px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; }
   .chip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
   .chip small { margin-left: 6px; opacity: .7; }
+  .custo { border: 1px solid var(--line); border-left: 3px solid var(--ink); padding: 14px 16px; display: grid; gap: 10px; background: var(--surface); }
+  .custo .rot { font-size: 10px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+  .custo .item { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .custo .item:first-of-type { border-top: 0; padding-top: 0; }
+  .custo .item b { font-weight: 500; font-size: 13px; }
+  .custo .nums { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .custo .nums strong { font-weight: 600; }
+  .custo small { color: var(--muted); font-size: 11px; }
+  .custo .usar { justify-self: start; min-height: 36px; padding: 0 12px; border: 1px solid var(--ink); background: var(--bg); cursor: pointer; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+  .custo .conf { font-size: 9px; letter-spacing: .18em; padding: 2px 6px; border: 1px solid var(--line); }
+  .custo .conf.provavel, .custo .conf.incerto { border-color: #c9a227; color: #a8850f; }
   .falta-rot { margin: 18px 0 0; font-size: 10px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
   .chips.falta .chip { border-color: #c9a227; color: var(--ink); }
   .chips.falta .chip[aria-pressed="true"] { background: #c9a227; border-color: #c9a227; color: #111; }
@@ -653,6 +664,20 @@
   const quando = (iso) => iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
   const temPreco = (p) => /R\$/.test(p.preco_site || "");
   const vz = (v) => v === undefined || v === null || String(v).trim() === "";
+  const brl = (n) => Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const CONF = { certo: "Código confere", provavel: "Provável · conferir", incerto: "Incerto · conferir" };
+  function custoHTML(p) {
+    const c = p.custo; if (!c || !c.itens || !c.itens.length) return "";
+    const mk = Number(c.markup) || 3;
+    return `<div class="custo"><div class="rot"><span>Custo e preço sugerido · só área interna</span><span class="conf ${esc(c.confianca)}">${esc(CONF[c.confianca] || "")}</span></div>
+      ${c.itens.map((i, n) => `<div class="item"><b>${esc(i.rotulo)}</b>
+        <div class="nums"><span>Custo <strong>R$ ${brl(i.custo)}</strong>${i.custo_jogo ? ` <small>(jogo R$ ${brl(i.custo_jogo)})</small>` : ""}</span><span>Markup ×${mk} <strong>R$ ${brl(i.preco3)}</strong></span></div>
+        <small>Cód. ${esc(i.codigo)} · ${esc(String(i.qtd_nf))} na nota · valor na nota R$ ${brl(i.valor_nf)}${i.por_jogo > 1 ? ` o jogo com ${i.por_jogo}` : ""}</small>
+        <button type="button" class="usar" data-usar="${brl(i.preco3)}">Usar R$ ${brl(i.preco3)} como preço</button></div>`).join("")}
+      ${c.mercado ? `<small>Mercado: ${esc(c.mercado)}</small>` : ""}
+      ${c.obs ? `<small>${esc(c.obs)}</small>` : ""}
+      <small>Custo = valor da nota + IPI + frete rateado (8,1%). ${esc(c.nf || "")}.</small></div>`;
+  }
   const fechada = (p) => p.status === "revisada" || p.status === "na_loja";
   // O que falta: cada item é um filtro do catálogo
   const FALTAS = [
@@ -790,6 +815,7 @@
       <div class="bloco"><div class="rot"><span>Preço de venda</span>${feito(!falta.includes("preço"))}</div>
         ${temPreco(p) ? opc("preco_acao", [["manter", "Manter " + p.preco_site], ["novo", "Preço novo"]], f.preco_acao) : ""}
         <div class="linha" ${temPreco(p) && f.preco_acao !== "novo" ? "hidden" : ""} id="fx-preco"><span>R$</span><input data-campo="preco_novo" inputmode="decimal" value="${esc(f.preco_novo || "")}" placeholder="0,00"></div></div>
+      ${custoHTML(p)}
 
       <div class="bloco"><div class="rot"><span>Como vende</span>${feito(!falta.includes("como vende"))}</div>
         ${opc("vende", [["unidade", "Unidade"], ["par", "Par"], ["jogo", "Jogo"]], f.vende)}
@@ -837,6 +863,7 @@
       mudar({ [el.dataset.campo]: el.value.trim() }, false);
     }));
     $("fx-fotosok").onclick = () => mudar({ fotos_ok: !fp.ficha.fotos_ok }, true);
+    corpo.querySelectorAll("[data-usar]").forEach(b => b.onclick = () => mudar(temPreco(fp) ? { preco_acao: "novo", preco_novo: b.dataset.usar } : { preco_novo: b.dataset.usar }, true));
     $("fx-grade").onclick = (e) => { const b = e.target.closest("button[data-k]"); if (b) abrirVisor(Number(b.dataset.k)); };
     corpo.querySelectorAll("[data-st]").forEach(b => b.onclick = () => mudarStatus(b.dataset.st));
     $("fx-ant").onclick = () => irPara(-1); $("fx-prox").onclick = () => irPara(1);
@@ -928,10 +955,11 @@
   // ---------- Exportar planilha do catálogo ----------
   $("c-exportar").addEventListener("click", () => {
     const VEN = { unidade: "Unidade", par: "Par", jogo: "Jogo" };
-    const cab = ["Peça", "Categoria", "Nome atual", "Nome novo", "SKU", "Preço no site", "Preço novo", "Como vende", "Peças no jogo", "Estoque online", "Peso kg", "Comprimento cm", "Largura cm", "Altura cm", "Fotos a tirar", "Capa", "Texto", "Correção do texto", "NCM e origem", "Dúvida", "Resposta e observações", "Situação", "Atualizado por", "Atualizado em"];
+    const cab = ["Custo (nota)", "Preço markup ×3", "Peça", "Categoria", "Nome atual", "Nome novo", "SKU", "Preço no site", "Preço novo", "Como vende", "Peças no jogo", "Estoque online", "Peso kg", "Comprimento cm", "Largura cm", "Altura cm", "Fotos a tirar", "Capa", "Texto", "Correção do texto", "NCM e origem", "Dúvida", "Resposta e observações", "Situação", "Atualizado por", "Atualizado em"];
     const cel = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const linhas = pecas.map(p => { const f = p.ficha || {};
-      return [pad(p.peca), p.categoria, p.nome, f.nome_acao === "trocar" ? f.nome_novo : "", p.sku, p.preco_site, f.preco_acao === "manter" ? "" : f.preco_novo, VEN[f.vende] || "", f.jogo_qtd, f.estoque, f.peso, f.caixa_c, f.caixa_l, f.caixa_a,
+      const ci = (p.custo && p.custo.itens) || [];
+      return [ci.map(i => i.rotulo + ": R$ " + brl(i.custo)).join(" | "), ci.map(i => i.rotulo + ": R$ " + brl(i.preco3)).join(" | "), pad(p.peca), p.categoria, p.nome, f.nome_acao === "trocar" ? f.nome_novo : "", p.sku, p.preco_site, f.preco_acao === "manter" ? "" : f.preco_novo, VEN[f.vende] || "", f.jogo_qtd, f.estoque, f.peso, f.caixa_c, f.caixa_l, f.caixa_a,
         (f.fotos_tirar || []).join(", "), f.capa || 1, f.texto_acao === "corrigir" ? "Corrigir" : f.texto_acao === "aprovado" ? "Aprovado" : "", f.texto_correcao, f.ncm, p.confirmar, f.obs, ST[p.status], quem(p.atualizado_por), quando(p.atualizado_em)].map(cel).join(";"); });
     const csv = "﻿" + [cab.map(cel).join(";"), ...linhas].join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
