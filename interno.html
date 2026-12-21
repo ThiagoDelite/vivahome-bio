@@ -325,7 +325,7 @@
       <div class="vazio" id="l-vazio"><strong>Carregando leads</strong><span class="girando"></span></div>
     </section>
     <section id="area-catalogo" hidden aria-labelledby="titulo-catalogo">
-      <div class="area-intro"><span class="caps muted">Vivá Objetos · 59 peças</span><h1 id="titulo-catalogo">Catálogo para aprovação</h1><p>Toque numa peça para conferir fotos, nome, preço, estoque e medidas da embalagem. Tudo é salvo na hora.</p></div>
+      <div class="area-intro"><span class="caps muted">Vivá Objetos · 58 peças</span><h1 id="titulo-catalogo">Catálogo para aprovação</h1><p>Toque numa peça para conferir fotos, nome, preço, estoque e medidas da embalagem. Tudo é salvo na hora.</p></div>
       <div class="pilha"><input class="busca" id="c-busca" type="search" placeholder="Buscar por nome, número ou SKU" aria-label="Buscar no catálogo"></div>
       <div class="chips" id="c-chips"></div>
       <p class="falta-rot">O que falta</p>
@@ -729,7 +729,7 @@
   }
 
   function renderVisao() {
-    const c = (s) => pecas.filter(p => p.status === s).length, total = pecas.length || 59;
+    const c = (s) => pecas.filter(p => p.status === s).length, total = pecas.length || 58;
     const rev = c("revisada") + c("na_loja");
     $("v-revisadas").textContent = cCarregou ? `${rev}/${total}` : "—";
     $("v-andamento").textContent = cCarregou ? c("andamento") : "—";
