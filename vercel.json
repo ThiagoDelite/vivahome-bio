@@ -2,5 +2,10 @@
   "cleanUrls": true,
   "crons": [
     { "path": "/api/manter-ativo", "schedule": "17 11 * * *" }
+  ],
+  "headers": [
+    { "source": "/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/catalogo/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
+    { "source": "/(musica.mp3|icone-180.png|icone-512.png)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }] }
   ]
 }
