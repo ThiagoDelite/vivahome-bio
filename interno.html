@@ -133,6 +133,36 @@
   .faltam { font-size: 13px; color: var(--muted); }
   .faltam b { color: var(--ink); font-weight: 500; }
   .hist { font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
+  .cx-sug { font-size: 13px; }
+  .cx-sug small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .caixas-op { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .caixas-op button { min-height: 58px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; padding: 6px 4px; font-size: 13px; line-height: 1.25; position: relative; }
+  .caixas-op button small { display: block; font-size: 10px; color: var(--muted); }
+  .caixas-op button.sugerida { border-style: dashed; border-color: var(--ink); }
+  .caixas-op button.sugerida::before { content: "sugerida"; position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: var(--bg); padding: 0 4px; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
+  .caixas-op button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-style: solid; }
+  .caixas-op button[aria-pressed="true"] small { color: var(--on-ink); opacity: .75; }
+  .como-embalar { font-size: 13px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .como-embalar summary { cursor: pointer; font-size: 10px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+  .como-embalar ol { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 5px; }
+  .e-sugs { display: grid; gap: 6px; margin-top: 8px; }
+  .e-sugs button, .e-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--bg); padding: 8px; cursor: pointer; font-size: 13px; color: var(--ink); }
+  .e-sugs .ftile, .e-item .ftile { width: 34px; height: 60px; flex: none; }
+  .e-item { cursor: default; }
+  .e-item .nm { flex: 1; min-width: 0; }
+  .e-item .nm small { display: block; color: var(--muted); font-size: 11px; }
+  .e-qtd { display: flex; align-items: center; gap: 4px; flex: none; }
+  .e-qtd button { width: 36px; height: 36px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; font-size: 16px; color: var(--ink); }
+  .e-qtd span { min-width: 22px; text-align: center; }
+  .e-opcao { border: 1px solid var(--line); padding: 14px; margin-top: 12px; display: grid; gap: 10px; }
+  .e-opcao h3 { margin: 0; font-size: 15px; font-weight: 500; }
+  .e-opcao .tot { font-size: 13px; color: var(--muted); }
+  .e-caixa { border-left: 3px solid var(--ink); padding: 4px 0 4px 10px; font-size: 13px; }
+  .e-caixa b { display: block; font-weight: 500; }
+  .e-caixa ul { margin: 4px 0 0; padding-left: 16px; }
+  .e-tab { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  .e-tab td, .e-tab th { border-bottom: 1px solid var(--line); padding: 8px 4px; text-align: left; vertical-align: top; }
+  .e-tab th { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
 
   .lead-card { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 12px; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); background: none; width: 100%; text-align: left; cursor: pointer; }
   .lead-card h3 { margin: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
@@ -290,6 +320,7 @@
     <button type="button" data-area="leads">Leads</button>
     <button type="button" data-area="catalogo">Catálogo</button>
     <button type="button" data-area="estoque">Estoque</button>
+    <button type="button" data-area="envio">Envio</button>
   </div></nav>
   <main class="wrap" style="padding-block: 0 48px">
     <section id="area-visao" aria-labelledby="titulo-visao">
@@ -334,6 +365,16 @@
       <div id="c-avisos"></div>
       <div class="lista" id="c-lista"></div>
       <div class="vazio" id="c-vazio"><strong>Carregando catálogo</strong><span class="girando"></span></div>
+    </section>
+    <section id="area-envio" hidden aria-labelledby="titulo-envio">
+      <div class="area-intro"><span class="caps muted">Vivá Objetos · Loja online</span><h1 id="titulo-envio">Montar envio</h1><p>Adicione as peças do pedido e veja em quais caixas mandar e como embalar. A caixa de cada peça vem da ficha; quando ainda não foi confirmada, vale a sugerida.</p></div>
+      <div class="pilha"><input class="busca" id="e-busca" type="search" placeholder="Buscar peça pelo nome ou número" aria-label="Buscar peça para o pedido"></div>
+      <div class="e-sugs" id="e-sugs"></div>
+      <h2 class="secao">Pedido</h2>
+      <div id="e-itens"></div>
+      <div id="e-plano"></div>
+      <h2 class="secao">Caixas padrão</h2>
+      <table class="e-tab"><thead><tr><th>Caixa</th><th>Medida interna</th><th>Peça de até</th><th>Peso cúbico</th></tr></thead><tbody id="e-caixas"></tbody></table>
     </section>
     <section id="area-estoque" hidden aria-labelledby="titulo-estoque"><div class="area-intro"><span class="caps muted">Área interna</span><h1 id="titulo-estoque">Estoque</h1><p>Consulte e catalogue as peças do showroom.</p></div>
     <div class="pilha">
@@ -382,7 +423,7 @@
   const sb = configurado && window.supabase ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
 
   let itens = [], filtro = "Todos", termo = "", carregou = false, urls = {};
-  const areas = ["visao", "leads", "catalogo", "estoque"];
+  const areas = ["visao", "leads", "catalogo", "estoque", "envio"];
   function mostrarArea(area) {
     if (!areas.includes(area)) return;
     areas.forEach(a => { $("area-" + a).hidden = a !== area; });
@@ -698,6 +739,57 @@
   const faltasDe = (p) => fechada(p) ? [] : FALTAS.filter(a => a[3](p, p.ficha || {})).map(a => a[2]);
   let cFalta = "";
 
+  // ---------- Caixas de envio ----------
+  const CAIXAS = {
+    P: { c: 25, l: 25, a: 20, cub: 2.1, ate: "19 × 19 × 14 cm" },
+    M: { c: 30, l: 30, a: 30, cub: 4.5, ate: "24 × 24 × 24 cm" },
+    G: { c: 45, l: 40, a: 40, cub: 12, ate: "37 × 32 × 32 cm" }
+  };
+  const medCx = (k) => `${CAIXAS[k].c} × ${CAIXAS[k].l} × ${CAIXAS[k].a} cm`;
+  // Sugestão por peça: tamanho pela medida conhecida ou estimado pelas fotos
+  const CX_SUG = { 1: "G", 2: "G", 54: "G", 55: "G", 61: "G", 62: "G", 3: "G", 60: "M", 4: "M", 56: "M", 57: "M", 58: "M", 5: "G", 6: "M", 7: "M", 8: "M", 10: "M",
+    11: "M", 17: "M", 12: "G", 13: "M", 14: "G", 64: "M", 15: "M", 16: "G", 18: "G", 19: "P", 63: "P", 20: "M", 21: "G", 22: "G", 23: "M", 65: "M", 24: "M",
+    28: "P", 38: "M", 39: "M", 40: "M", 41: "P", 42: "P", 43: "M", 44: "G", 45: "M", 46: "P", 47: "M", 48: "M", 49: "M", 50: "P", 59: "P", 51: "P", 52: "G", 53: "M" };
+  const CX_MEDIDA = { 12: "28,5 cm de altura × 15 cm", 13: "24 cm de altura", 18: "31 × 29,5 × 10 cm", 19: "10 cm de altura", 63: "13 cm × 11 cm", 39: "8 cm × 20 cm",
+    41: "8 cm × 14 cm", 42: "8 × 15 × 14 cm", 46: "19 cm de altura", 48: "18 × 13 × 8 cm e 23 × 19 × 10,8 cm" };
+  const CX_NOTA = { 44: "Se esta for a peça de 16 × 43 × 25 cm da nota, ela não cabe na G: use Outra medida.", 52: "Painel de parede pode passar da caixa G. Meça antes de confirmar.",
+    16: "A ficha tem o tamanho G e o P; a caixa G serve para os dois.", 48: "A ficha tem dois tamanhos; a M serve para os dois." };
+  const CX_JOGO = new Set([25, 26, 27, 29, 30, 31, 32, 33, 34, 35, 36, 37]);
+  const CX_TAMPA = new Set([1, 2, 54, 55, 61, 62, 38]);
+  const ehJogo = (p) => CX_JOGO.has(p.peca) || (p.ficha || {}).vende === "jogo";
+  function sugCaixa(p) {
+    if (CX_JOGO.has(p.peca)) return Number((p.ficha || {}).jogo_qtd) >= 6 ? "G" : "M";
+    return CX_SUG[p.peca] || "M";
+  }
+  function baseSug(p) {
+    if (CX_JOGO.has(p.peca)) return Number((p.ficha || {}).jogo_qtd) >= 6 ? "jogo com 6: caixa do fornecedor dentro da G" : "jogo: caixa do fornecedor dentro da M. Se o jogo for de 6, use a G";
+    return CX_MEDIDA[p.peca] ? "pela medida da peça: " + CX_MEDIDA[p.peca] : "estimada pelas fotos. Confira com a peça na mão";
+  }
+  // Caixa em uso: a confirmada na ficha ou, se não houver, a sugerida
+  function caixaDe(p) {
+    const f = p.ficha || {};
+    if (f.caixa === "outra") { const c = parseFloat(String(f.caixa_c).replace(",", ".")), l = parseFloat(String(f.caixa_l).replace(",", ".")), a = parseFloat(String(f.caixa_a).replace(",", "."));
+      if (c && l && a) return { k: "O", conf: true, c, l, a, cub: Math.round(c * l * a / 600) / 10 }; }
+    if (CAIXAS[f.caixa]) return Object.assign({ k: f.caixa, conf: true }, CAIXAS[f.caixa]);
+    const k = sugCaixa(p); return Object.assign({ k, conf: false }, CAIXAS[k]);
+  }
+  function passosEmbalar(p, k) {
+    const cx = k === "O" ? "caixa" : "caixa " + k;
+    if (ehJogo(p)) return [
+      "Deixe as peças na caixa do fornecedor, com as divisórias.",
+      "Envolva a caixa do fornecedor inteira em plástico bolha (2 voltas).",
+      `Forre o fundo da ${cx} com uns 3 cm de papelão picotado e coloque a caixa do fornecedor no centro.`,
+      "Complete as laterais e o topo com papelão picotado. Balance a caixa: nada pode mexer.",
+      "Feche com fita em H (no meio e nas bordas) e cole a etiqueta FRÁGIL."];
+    return [
+      "Envolva a peça em plástico bolha, 2 voltas, com as bolhas para dentro. Prenda a fita no plástico, nunca direto no vidro.",
+      ...(CX_TAMPA.has(p.peca) ? ["Tire a tampa e embrulhe separada, em outro pedaço de plástico bolha."] : []),
+      `Forre o fundo da ${cx} com uns 3 cm de papelão picotado.`,
+      "Coloque a peça no centro, sem encostar nas paredes da caixa.",
+      "Complete as laterais e o topo com papelão picotado. Balance a caixa: nada pode mexer.",
+      "Feche com fita em H (no meio e nas bordas) e cole a etiqueta FRÁGIL."];
+  }
+
   async function carregarCatalogo() {
     const [a, b] = await Promise.all([
       sb.from("catalogo").select("*").order("peca"),
@@ -778,10 +870,82 @@
         <span style="min-width:0"><p>${pad(p.peca)} · ${esc(p.categoria)}</p><h3>${p.confirmar && p.status !== "revisada" && p.status !== "na_loja" ? '<span class="ponto" title="Tem dúvida para confirmar"></span>' : ""}${esc(f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome)}</h3><p>${esc(preco || "sem preço")}</p>${faltasDe(p).length ? `<p class="falta-linha">Falta: ${esc(faltasDe(p).join(", "))}</p>` : ""}</span>
         <span class="selo ${p.status}">${ST[p.status] || p.status}</span></button>`;
     }).join("");
+    renderEnvio();
     const v = $("c-vazio"); v.hidden = cCarregou && lista.length > 0;
     v.innerHTML = !cCarregou ? `<strong>Carregando catálogo</strong><span class="girando"></span>` : !pecas.length ? `<strong>Catálogo vazio</strong>Configure o banco para ver as peças.` : `<strong>Nada encontrado</strong>Ajuste a busca ou o filtro.`;
   }
   $("c-chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { cFiltro = b.dataset.f; renderCatalogo(); } });
+
+  // ---------- Montar envio (pedido com várias peças) ----------
+  var envItens = [], envTermo = "";
+  const nomeP = (p) => { const f = p.ficha || {}; return f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome; };
+  const rotCx = (b) => b.k === "O" ? `Caixa própria · ${b.c} × ${b.l} × ${b.a} cm` : `Caixa ${b.k} · ${medCx(b.k)}`;
+  const kg = (n) => (Math.round(n * 10) / 10).toLocaleString("pt-BR");
+  // Espaço em "unidades": peça P = 1, M = 3, G = 6. Caixa M leva 1 peça M ou até 2 P; caixa G leva até 6 unidades (no máximo 2 peças M); peça G vai sozinha.
+  function planos(un) {
+    const G = un.filter(u => u.cx.k === "G"), O = un.filter(u => u.cx.k === "O"), M = un.filter(u => u.cx.k === "M"), P = un.filter(u => u.cx.k === "P");
+    const fixo = G.length * 12 + O.reduce((a, u) => a + u.cx.cub, 0), m = M.length, n = P.length, out = [];
+    for (let g = 0; g <= Math.ceil((3 * m + n) / 6); g++) {
+      const mG = Math.min(m, 2 * g), pG = Math.min(n, 6 * g - 3 * mG);
+      if (g > 0 && 3 * mG + pG <= 6 * (g - 1)) continue;
+      const mR = m - mG, pR = n - pG;
+      for (let par = 0; par <= Math.floor(pR / 2); par++) {
+        const nM = mR + par, nP = pR - 2 * par;
+        out.push({ g, mG, pG, par, mR, nP, cub: fixo + 12 * g + 4.5 * nM + 2.1 * nP, cx: G.length + O.length + g + nM + nP });
+      }
+    }
+    const menos = out.slice().sort((a, b) => a.cx - b.cx || a.cub - b.cub)[0], leve = out.slice().sort((a, b) => a.cub - b.cub || a.cx - b.cx)[0];
+    const montar = (c) => {
+      const cx = []; G.forEach(u => cx.push({ k: "G", it: [u] })); O.forEach(u => cx.push(Object.assign({}, u.cx, { it: [u] })));
+      let mi = 0, pi = 0;
+      for (let i = 0; i < c.g; i++) { const b = { k: "G", it: [] };
+        while (mi < c.mG && b.it.length < 2 && (c.mG - mi) > 0) { b.it.push(M[mi++]); if (b.it.length === 2) break; }
+        let livre = 6 - 3 * b.it.length; while (pi < c.pG && livre > 0) { b.it.push(P[pi++]); livre--; }
+        cx.push(b); }
+      while (mi < m) cx.push({ k: "M", it: [M[mi++]] });
+      for (let i = 0; i < c.par; i++) cx.push({ k: "M", it: [P[pi++], P[pi++]] });
+      while (pi < n) cx.push({ k: "P", it: [P[pi++]] });
+      return cx;
+    };
+    return { menos: menos && montar(menos), mc: menos, leve: leve && montar(leve), lc: leve };
+  }
+  function renderEnvio() {
+    if (!$("e-itens")) return;
+    $("e-caixas").innerHTML = ["P", "M", "G"].map(k => `<tr><td>Caixa ${k}</td><td>${medCx(k)}</td><td>${CAIXAS[k].ate}</td><td>${kg(CAIXAS[k].cub)} kg</td></tr>`).join("");
+    const t = norm(envTermo);
+    $("e-sugs").innerHTML = !t ? "" : pecas.filter(p => norm([pad(p.peca), p.peca, nomeP(p), p.sku].join(" ")).includes(t)).slice(0, 6).map(p => { const b = caixaDe(p);
+      return `<button type="button" data-add="${p.peca}">${tile(p.peca, p.n_fotos, Number((p.ficha || {}).capa) || 1)}<span style="flex:1;min-width:0">${pad(p.peca)} · ${esc(nomeP(p))}<br><small class="muted">${b.k === "O" ? "Caixa própria" : "Caixa " + b.k}${b.conf ? "" : " (sugerida)"}</small></span><b>+</b></button>`; }).join("");
+    const itens = envItens.map(i => ({ p: pecas.find(p => p.peca === i.peca), q: i.qtd })).filter(i => i.p);
+    $("e-itens").innerHTML = itens.length ? itens.map(({ p, q }) => { const b = caixaDe(p);
+      return `<div class="e-item">${tile(p.peca, p.n_fotos, Number((p.ficha || {}).capa) || 1)}<span class="nm">${pad(p.peca)} · ${esc(nomeP(p))}<small>${esc(rotCx(b))}${b.conf ? "" : " · sugerida, confirme na ficha"}${ehJogo(p) ? " · jogo na caixa do fornecedor" : ""}</small></span>
+        <span class="e-qtd"><button type="button" data-menos="${p.peca}" aria-label="Diminuir">−</button><span>${q}</span><button type="button" data-mais="${p.peca}" aria-label="Aumentar">+</button></span></div>`; }).join("")
+      : `<p class="muted" style="font-size:13px">Busque acima e toque nas peças para montar o pedido.</p>`;
+    if (!itens.length) { $("e-plano").innerHTML = ""; return; }
+    const un = []; itens.forEach(({ p, q }) => { for (let i = 0; i < q; i++) un.push({ p, cx: caixaDe(p) }); });
+    const pl = planos(un);
+    const pesoReal = un.reduce((a, u) => a + (parseFloat(String((u.p.ficha || {}).peso || "").replace(",", ".")) || 0), 0), semPeso = un.some(u => vz((u.p.ficha || {}).peso));
+    const caixaHTML = (b) => `<div class="e-caixa"><b>${esc(rotCx(b))}</b><ul>${b.it.map(u => `<li>${pad(u.p.peca)} · ${esc(nomeP(u.p))}</li>`).join("")}</ul></div>`;
+    const opcao = (tit, cx, c) => `<div class="e-opcao"><h3>${tit}</h3>${cx.map(caixaHTML).join("")}<div class="tot">${cx.length} ${cx.length === 1 ? "caixa" : "caixas"} · peso cúbico ${kg(c.cub)} kg${pesoReal ? ` · peso real ${kg(pesoReal)} kg${semPeso ? " (falta o peso de alguma peça)" : ""}` : ""}</div></div>`;
+    const iguais = pl.mc.cx === pl.lc.cx && Math.abs(pl.mc.cub - pl.lc.cub) < .01;
+    const varias = un.length > 1;
+    $("e-plano").innerHTML = (iguais ? opcao("Como mandar", pl.menos, pl.mc)
+      : opcao("Opção 1 · menos caixas", pl.menos, pl.mc) + opcao("Opção 2 · menor peso cúbico", pl.leve, pl.lc) + `<p class="muted" style="font-size:12px;margin:8px 0 0">A transportadora cobra pelo maior entre o peso real e o cúbico, e cada caixa tem uma taxa fixa. Cote as duas opções e fique com a mais barata.</p>`)
+      + `<div class="e-opcao"><h3>Como embalar</h3><ol style="margin:0;padding-left:18px;display:grid;gap:5px;font-size:13px">
+        <li>Embrulhe cada peça separada em plástico bolha, 2 voltas, bolhas para dentro. Tampas vão embrulhadas à parte.</li>
+        ${un.some(u => ehJogo(u.p)) ? "<li>Jogos de taças e copos continuam na caixa do fornecedor, envolvida inteira em plástico bolha.</li>" : ""}
+        <li>Forre o fundo de cada caixa com uns 3 cm de papelão picotado.</li>
+        ${varias ? "<li>Na mesma caixa, as mais pesadas vão no fundo e as mais leves em cima. Nenhum vidro pode encostar em outro: ponha papelão picotado entre as peças.</li>" : ""}
+        <li>Complete laterais e topo com papelão picotado. Balance a caixa: nada pode mexer.</li>
+        <li>Fita em H (no meio e nas bordas) e etiqueta FRÁGIL em cada caixa.${varias ? " Se forem várias caixas, escreva 1/2, 2/2 e assim por diante." : ""}</li></ol></div>`
+      + (un.some(u => !u.cx.conf) ? `<p class="muted" style="font-size:12px">Algumas caixas ainda são sugestões. Confirme na ficha da peça para o cálculo ficar certo.</p>` : "");
+  }
+  $("e-busca").addEventListener("input", e => { envTermo = e.target.value; renderEnvio(); });
+  $("e-sugs").addEventListener("click", e => { const b = e.target.closest("button[data-add]"); if (!b) return; const n = Number(b.dataset.add);
+    const i = envItens.find(x => x.peca === n); if (i) i.qtd++; else envItens.push({ peca: n, qtd: 1 });
+    envTermo = ""; $("e-busca").value = ""; renderEnvio(); });
+  $("e-itens").addEventListener("click", e => { const b = e.target.closest("button[data-mais],button[data-menos]"); if (!b) return;
+    const n = Number(b.dataset.mais || b.dataset.menos), i = envItens.find(x => x.peca === n); if (!i) return;
+    i.qtd += b.dataset.mais ? 1 : -1; if (i.qtd <= 0) envItens = envItens.filter(x => x !== i); renderEnvio(); });
   $("c-busca").addEventListener("input", e => { cTermo = e.target.value; renderCatalogo(); });
   $("c-cat").addEventListener("change", e => { cCat = e.target.value; renderCatalogo(); });
   $("c-falta").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { cFalta = cFalta === b.dataset.k ? "" : b.dataset.k; renderCatalogo(); } });
@@ -836,7 +1000,12 @@
 
       <div class="bloco"><div class="rot"><span>Embalagem para envio</span>${feito(!falta.includes("peso") && !falta.includes("caixa"))}</div>
         <div class="linha"><input data-campo="peso" inputmode="decimal" value="${esc(f.peso || "")}" placeholder="0,0"><span>kg, já embalado</span></div>
-        <div class="tres"><input data-campo="caixa_c" inputmode="decimal" value="${esc(f.caixa_c || "")}" placeholder="C" aria-label="Comprimento"><span>×</span><input data-campo="caixa_l" inputmode="decimal" value="${esc(f.caixa_l || "")}" placeholder="L" aria-label="Largura"><span>×</span><input data-campo="caixa_a" inputmode="decimal" value="${esc(f.caixa_a || "")}" placeholder="A" aria-label="Altura"><span>cm</span></div></div>
+        ${(() => { const sg = sugCaixa(p), at = f.caixa || (!vz(f.caixa_c) ? "outra" : "");
+          return `<div class="cx-sug">Caixa sugerida: <b>${sg} · ${medCx(sg)}</b><small>${esc(baseSug(p))}${CX_NOTA[p.peca] ? ". " + esc(CX_NOTA[p.peca]) : ""}</small>${at ? "" : `<small>Toque na caixa para confirmar.</small>`}</div>
+          <div class="caixas-op" id="fx-caixa">${["P", "M", "G"].map(k => `<button type="button" data-cx="${k}" class="${k === sg ? "sugerida" : ""}" aria-pressed="${at === k}">Caixa ${k}<small>${medCx(k)}</small></button>`).join("")}<button type="button" data-cx="outra" aria-pressed="${at === "outra"}">Outra<small>medida própria</small></button></div>
+          <div class="tres" ${at === "outra" ? "" : "hidden"}><input data-campo="caixa_c" inputmode="decimal" value="${esc(f.caixa_c || "")}" placeholder="C" aria-label="Comprimento"><span>×</span><input data-campo="caixa_l" inputmode="decimal" value="${esc(f.caixa_l || "")}" placeholder="L" aria-label="Largura"><span>×</span><input data-campo="caixa_a" inputmode="decimal" value="${esc(f.caixa_a || "")}" placeholder="A" aria-label="Altura"><span>cm</span></div>
+          <details class="como-embalar" open><summary>Como embalar</summary><ol>${passosEmbalar(p, at === "outra" ? "O" : (CAIXAS[at] ? at : sg)).map(t => `<li>${esc(t)}</li>`).join("")}</ol></details>`; })()}
+      </div>
 
       <div class="bloco"><div class="rot"><span>Texto do anúncio</span>${feito(!falta.includes("texto"))}</div>
         <p style="margin:0;font-size:14px">${esc(p.texto)}</p>
@@ -873,6 +1042,8 @@
       mudar({ [el.dataset.campo]: el.value.trim() }, false);
     }));
     $("fx-fotosok").onclick = () => mudar({ fotos_ok: !fp.ficha.fotos_ok }, true);
+    $("fx-caixa").onclick = (e) => { const b = e.target.closest("button[data-cx]"); if (!b) return; const k = b.dataset.cx;
+      mudar(CAIXAS[k] ? { caixa: k, caixa_c: String(CAIXAS[k].c), caixa_l: String(CAIXAS[k].l), caixa_a: String(CAIXAS[k].a) } : { caixa: "outra" }, true); };
     corpo.querySelectorAll("[data-usar]").forEach(b => b.onclick = () => mudar(temPreco(fp) ? { preco_acao: "novo", preco_novo: b.dataset.usar } : { preco_novo: b.dataset.usar }, true));
     $("fx-grade").onclick = (e) => { const b = e.target.closest("button[data-k]"); if (b) abrirVisor(Number(b.dataset.k)); };
     const lx = corpo.querySelector(".lixeira"); if (lx) lx.addEventListener("toggle", () => { lixeiraAberta = lx.open; });
@@ -918,7 +1089,7 @@
     const { data } = await sb.from("catalogo_historico").select("mudanca,status,por,em").eq("peca", alvo.peca).order("em", { ascending: false }).limit(8);
     if (fp !== alvo) return; histCache = data || []; carregarHistoricoCache();
   }
-  const NOMES = { fotos_ok: "fotos", fotos_tirar: "fotos", capa: "capa", nome_acao: "nome", nome_novo: "nome", preco_acao: "preço", preco_novo: "preço", vende: "como vende", jogo_qtd: "como vende", estoque: "estoque", peso: "peso", caixa_c: "caixa", caixa_l: "caixa", caixa_a: "caixa", texto_acao: "texto", texto_correcao: "texto", ncm: "NCM", obs: "observações" };
+  const NOMES = { fotos_ok: "fotos", fotos_tirar: "fotos", capa: "capa", nome_acao: "nome", nome_novo: "nome", preco_acao: "preço", preco_novo: "preço", vende: "como vende", jogo_qtd: "como vende", estoque: "estoque", peso: "peso", caixa: "caixa", caixa_c: "caixa", caixa_l: "caixa", caixa_a: "caixa", texto_acao: "texto", texto_correcao: "texto", ncm: "NCM", obs: "observações" };
   function carregarHistoricoCache() {
     const h = $("fx-hist"); if (!h) return;
     h.innerHTML = histCache.length ? `<span class="caps">Histórico</span>` + histCache.map(x => {
