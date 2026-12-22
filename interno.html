@@ -30,11 +30,12 @@
   :root {
     --bg: #ffffff; --surface: #f4f4f2; --line: #e4e4e2; --ink: #0a0a0a; --muted: #6b6b6b; --on-ink: #ffffff;
     --ok: #3f6f4c; --danger: #a0463e;
+    --st1: #0a0a0a; --st2: #4d4d4b; --st3: #8f8f8b; --st4: #d6d6d3; --falta: #a8850f;
     --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #0d0d0d; --surface: #171716; --line: #2b2b29; --ink: #f2f2f0; --muted: #9a9a96; --on-ink: #0d0d0d; --ok: #7fb08c; --danger: #d98a80; color-scheme: dark; }
+    :root { --bg: #0d0d0d; --surface: #171716; --line: #2b2b29; --ink: #f2f2f0; --muted: #9a9a96; --on-ink: #0d0d0d; --ok: #7fb08c; --danger: #d98a80; --st1: #f2f2f0; --st2: #b3b3ae; --st3: #75756f; --st4: #3d3d3a; --falta: #d4b04a; color-scheme: dark; }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -238,6 +239,38 @@
   .faltas-v button strong { font-size: 24px; font-weight: 300; font-variant-numeric: tabular-nums; }
   .faltas-v button span { font-size: 10px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
   .faltas-v button.tem strong { color: #a8850f; }
+  .st-graf { margin: 20px 0 8px; }
+  .st-graf .hero { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .st-graf .hero strong { font-size: 40px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+  .st-graf .hero span { color: var(--muted); font-size: 13px; }
+  .st-barra { display: flex; gap: 2px; height: 16px; margin-top: 14px; }
+  .st-barra i { display: block; height: 100%; min-width: 0; transition: flex-basis .3s; }
+  .st-barra i:first-child { border-radius: 4px 0 0 4px; } .st-barra i:last-child { border-radius: 0 4px 4px 0; }
+  .st-leg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 14px 0 26px; }
+  .st-leg > div { background: var(--bg); padding: 12px; }
+  .st-leg span { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .st-leg span i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+  .st-leg strong { display: block; margin-top: 6px; font-size: 24px; font-weight: 300; font-variant-numeric: tabular-nums; }
+  @media(max-width:600px) { .st-leg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .fb { display: grid; gap: 2px; margin-top: 12px; }
+  .fb button { display: grid; grid-template-columns: minmax(110px, 34%) 1fr 64px; align-items: center; gap: 12px; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 11px 0; cursor: pointer; color: var(--ink); text-align: left; font-size: 13px; }
+  .fb button:hover .trilho i, .fb button:focus-visible .trilho i { filter: brightness(1.12); }
+  .fb .trilho { height: 10px; background: var(--surface); border-radius: 0 4px 4px 0; overflow: hidden; }
+  .fb .trilho i { display: block; height: 100%; background: var(--falta); border-radius: 0 4px 4px 0; transition: width .3s; }
+  .fb b { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+  .fb b small { color: var(--muted); font-weight: 400; font-size: 11px; }
+  .dec-acoes { grid-column: 2; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .dec-acoes button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; font-size: 12px; }
+  .dec-link { margin-top: 14px; font-size: 13px; }
+  .dec-link button { background: none; border: 0; padding: 0; color: var(--ink); text-decoration: underline; cursor: pointer; font-size: 13px; }
+  .regra { border: 1px solid var(--line); padding: 16px; display: grid; gap: 10px; margin-top: 12px; }
+  .regra h3 { margin: 0; font-size: 15px; font-weight: 500; }
+  .regra textarea { width: 100%; min-height: 70px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 10px 12px; border-radius: 0; font-size: 15px; resize: vertical; }
+  .regra details { font-size: 13px; color: var(--muted); }
+  .regra details summary { cursor: pointer; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; }
+  .regra details p { margin: 6px 0 0; }
+  .regra .rod { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 11px; color: var(--muted); }
+  .regra .rod button { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; font-size: 12px; }
   .card-cat .falta-linha { color: #a8850f; font-size: 11px; }
   @media (min-width: 700px) { .faltas-v { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .aviso { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; }
@@ -321,23 +354,24 @@
     <button type="button" data-area="catalogo">Catálogo</button>
     <button type="button" data-area="estoque">Estoque</button>
     <button type="button" data-area="envio">Envio</button>
+    <button type="button" data-area="regras">Regras</button>
   </div></nav>
   <main class="wrap" style="padding-block: 0 48px">
     <section id="area-visao" aria-labelledby="titulo-visao">
       <div class="area-intro"><span class="caps muted">Vivá Objetos · Loja online</span><h1 id="titulo-visao">Controle do e-commerce</h1><p>Andamento da conferência das peças e das decisões que faltam para abrir a loja.</p></div>
-      <div class="area-cards quatro" aria-label="Andamento do catálogo">
-        <div><span class="caps muted">Revisadas</span><strong id="v-revisadas">—</strong></div>
-        <div><span class="caps muted">Em andamento</span><strong id="v-andamento">—</strong></div>
-        <div><span class="caps muted">Pendentes</span><strong id="v-pendentes">—</strong></div>
-        <div><span class="caps muted">Na loja</span><strong id="v-naloja">—</strong></div>
+      <div class="st-graf" aria-label="Andamento do catálogo">
+        <div class="hero"><strong id="v-hero">—</strong><span id="v-hero-txt">peças revisadas</span></div>
+        <div class="st-barra" id="v-barra" role="img" aria-label="Distribuição das peças por situação"></div>
       </div>
-      <div class="barra" aria-hidden="true"><i id="v-barra1"></i><i class="leve" id="v-barra2"></i></div>
+      <div class="st-leg" id="v-leg"></div>
       <div class="area-actions"><button type="button" class="btn cheio" data-ir="catalogo">Conferir catálogo</button><button type="button" class="btn" data-ir="estoque">Estoque do showroom</button></div>
       <h2 class="secao">O que falta nas peças</h2>
-      <p class="muted" style="margin:6px 0 0;font-size:13px">Toque num item para ver as peças no catálogo.</p>
-      <div class="faltas-v" id="v-faltas"></div>
-      <h2 class="secao">Decisões da loja</h2>
+      <p class="muted" style="margin:6px 0 0;font-size:13px">Peças com cada pendência, entre as que ainda não foram revisadas. Toque numa linha para ver as peças no catálogo.</p>
+      <div class="fb" id="v-faltas"></div>
+      <h2 class="secao">Decisões em aberto</h2>
+      <p class="muted" style="margin:6px 0 0;font-size:13px">Quando a decisão estiver tomada, toque em "Mover para Regras". Ela sai daqui e fica guardada na aba Regras.</p>
       <div id="decisoes"><div class="vazio"><span class="girando"></span></div></div>
+      <div class="dec-link" id="dec-link"></div>
     </section>
     <section id="area-leads" hidden aria-labelledby="titulo-leads">
       <div class="area-intro"><span class="caps muted">Site · Fale conosco</span><h1 id="titulo-leads">Leads</h1><p>Quem deixou nome, WhatsApp e e-mail no site. Atualize a etapa e a consultora responsável a cada contato.</p></div>
@@ -375,6 +409,10 @@
       <div id="e-plano"></div>
       <h2 class="secao">Caixas padrão</h2>
       <table class="e-tab"><thead><tr><th>Caixa</th><th>Medida interna</th><th>Peça de até</th><th>Peso cúbico</th></tr></thead><tbody id="e-caixas"></tbody></table>
+    </section>
+    <section id="area-regras" hidden aria-labelledby="titulo-regras">
+      <div class="area-intro"><span class="caps muted">Vivá Objetos · Loja online</span><h1 id="titulo-regras">Regras da loja</h1><p>Decisões já tomadas, guardadas para montar as páginas de envio, retirada, trocas e devoluções do site. O texto de cada regra pode ser ajustado aqui e é salvo na hora.</p></div>
+      <div id="regras"></div>
     </section>
     <section id="area-estoque" hidden aria-labelledby="titulo-estoque"><div class="area-intro"><span class="caps muted">Área interna</span><h1 id="titulo-estoque">Estoque</h1><p>Consulte e catalogue as peças do showroom.</p></div>
     <div class="pilha">
@@ -423,7 +461,7 @@
   const sb = configurado && window.supabase ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
 
   let itens = [], filtro = "Todos", termo = "", carregou = false, urls = {};
-  const areas = ["visao", "leads", "catalogo", "estoque", "envio"];
+  const areas = ["visao", "leads", "catalogo", "estoque", "envio", "regras"];
   function mostrarArea(area) {
     if (!areas.includes(area)) return;
     areas.forEach(a => { $("area-" + a).hidden = a !== area; });
@@ -820,23 +858,58 @@
     return out;
   }
 
+  const ST_COR = [["na_loja", "Na loja", "--st1"], ["revisada", "Revisadas", "--st2"], ["andamento", "Em andamento", "--st3"], ["pendente", "Pendentes", "--st4"]];
   function renderVisao() {
     const c = (s) => pecas.filter(p => p.status === s).length, total = pecas.length || 64;
     const rev = c("revisada") + c("na_loja");
-    $("v-revisadas").textContent = cCarregou ? `${rev}/${total}` : "—";
-    $("v-andamento").textContent = cCarregou ? c("andamento") : "—";
-    $("v-pendentes").textContent = cCarregou ? c("pendente") : "—";
-    $("v-naloja").textContent = cCarregou ? c("na_loja") : "—";
-    $("v-barra1").style.width = (c("na_loja") / total * 100) + "%";
-    $("v-barra2").style.width = (c("revisada") / total * 100) + "%";
+    $("v-hero").textContent = cCarregou ? `${rev} de ${total}` : "—";
+    $("v-hero-txt").textContent = cCarregou ? `peças revisadas · ${Math.round(rev / total * 100)}%` : "peças revisadas";
+    $("v-barra").innerHTML = cCarregou ? ST_COR.filter(([k]) => c(k)).map(([k, r, v]) => `<i style="flex:${c(k)} 1 0;background:var(${v})" title="${r}: ${c(k)} de ${total}"></i>`).join("") : "";
+    $("v-leg").innerHTML = ST_COR.map(([k, r, v]) => `<div><span><i style="background:var(${v})"></i>${r}</span><strong>${cCarregou ? c(k) : "—"}</strong></div>`).join("");
     $("v-faltas").innerHTML = FALTAS.map(([k, r]) => { const n = pecas.filter(p => falta(p, k)).length;
-      return `<button type="button" data-k="${k}" class="${n ? "tem" : ""}"><strong>${cCarregou ? n : "—"}</strong><span>${r}</span></button>`; }).join("");
-    $("decisoes").innerHTML = decisoes.length ? decisoes.map(d => `<div class="decisao"><b>${esc(d.codigo)}</b>
+      return `<button type="button" data-k="${k}" title="${n} de ${total} peças: ${esc(r.toLowerCase())}"><span>${r}</span><span class="trilho"><i style="width:${cCarregou ? n / total * 100 : 0}%"></i></span><b>${cCarregou ? n : "—"} <small>/${total}</small></b></button>`; }).join("");
+    const abertas = decisoes.filter(d => d.status !== "decidida"), decididas = decisoes.length - abertas.length;
+    $("decisoes").innerHTML = abertas.length ? abertas.map(d => `<div class="decisao"><b>${esc(d.codigo)}</b>
       <div><h3>${esc(d.assunto)}</h3><p>${esc(d.pergunta)}</p></div>
       <textarea data-dec="${esc(d.codigo)}" placeholder="Resposta">${esc(d.resposta || "")}</textarea>
-      <small id="dec-${esc(d.codigo)}">${d.atualizado_em ? `${quem(d.atualizado_por)} · ${quando(d.atualizado_em)}` : "Sem resposta"}</small></div>`).join("")
-      : `<div class="vazio">${cCarregou ? "As decisões aparecem aqui depois que o banco for configurado." : '<span class="girando"></span>'}</div>`;
+      <small id="dec-${esc(d.codigo)}">${d.atualizado_em ? `${quem(d.atualizado_por)} · ${quando(d.atualizado_em)}` : "Sem resposta"}</small>
+      <div class="dec-acoes"><button type="button" data-arq="${esc(d.codigo)}" ${vz(d.resposta) ? "disabled" : ""}>Mover para Regras</button></div></div>`).join("")
+      : `<div class="vazio">${!cCarregou ? '<span class="girando"></span>' : decisoes.length ? "Nenhuma decisão em aberto." : "As decisões aparecem aqui depois que o banco for configurado."}</div>`;
+    $("dec-link").innerHTML = decididas ? `${decididas} ${decididas === 1 ? "decisão já tomada está" : "decisões já tomadas estão"} na aba Regras. <button type="button" data-ir2="regras">Ver regras</button>` : "";
+    renderRegras();
   }
+  function renderRegras() {
+    const el = $("regras"); if (!el) return;
+    const ds = decisoes.filter(d => d.status === "decidida");
+    el.innerHTML = ds.length ? ds.map(d => `<div class="regra"><h3>${esc(d.assunto)}</h3>
+      <textarea data-regra="${esc(d.codigo)}" aria-label="Regra: ${esc(d.assunto)}">${esc(d.regra || d.resposta || "")}</textarea>
+      <details><summary>Pergunta e resposta original</summary><p>${esc(d.pergunta)}</p><p>Resposta: ${esc(d.resposta || "")}${d.atualizado_por ? " · " + esc(quem(d.atualizado_por)) : ""}</p></details>
+      <div class="rod"><span id="rg-${esc(d.codigo)}">${d.arquivado_em ? "Decidida em " + quando(d.arquivado_em) + (d.arquivado_por ? " · " + esc(quem(d.arquivado_por)) : "") : "Decidida"}</span><button type="button" data-reabrir="${esc(d.codigo)}">Reabrir</button></div></div>`).join("")
+      : `<div class="vazio">Nenhuma regra decidida ainda.</div>`;
+  }
+  async function mudarDecisao(cod, campos) {
+    const { data: { session } } = await sb.auth.getSession();
+    const por = session && session.user ? session.user.email : null, em = new Date().toISOString();
+    const extra = campos.status === "decidida" ? { arquivado_em: em, arquivado_por: por } : {};
+    const { error } = await sb.from("loja_decisoes").update(Object.assign({}, campos, extra)).eq("codigo", cod);
+    const d = decisoes.find(x => x.codigo === cod); if (d && !error) Object.assign(d, campos, extra);
+    return !error;
+  }
+  document.addEventListener("click", async (e) => {
+    const ir = e.target.closest("[data-ir2]"); if (ir) { mostrarArea(ir.dataset.ir2); window.scrollTo(0, 0); return; }
+    const arq = e.target.closest("[data-arq]");
+    if (arq) { const d = decisoes.find(x => x.codigo === arq.dataset.arq); if (!d) return; arq.disabled = true;
+      if (await mudarDecisao(d.codigo, { status: "decidida", regra: d.regra || d.resposta })) renderVisao(); else { arq.disabled = false; arq.textContent = "Não salvou. Tente de novo"; } return; }
+    const rb = e.target.closest("[data-reabrir]");
+    if (rb) { rb.disabled = true; if (await mudarDecisao(rb.dataset.reabrir, { status: "aberta" })) renderVisao(); else rb.disabled = false; }
+  });
+  const regraTimers = {};
+  $("regras").addEventListener("input", (e) => {
+    const t = e.target.closest("textarea[data-regra]"); if (!t) return;
+    const cod = t.dataset.regra; clearTimeout(regraTimers[cod]); $("rg-" + cod).textContent = "Salvando…";
+    regraTimers[cod] = setTimeout(async () => { const ok = await mudarDecisao(cod, { regra: t.value.trim() });
+      $("rg-" + cod).textContent = ok ? "Salvo" : "Não foi possível salvar. Verifique a internet."; }, 800);
+  });
   const decTimers = {};
   $("decisoes").addEventListener("input", (e) => {
     const t = e.target.closest("textarea[data-dec]"); if (!t) return;
@@ -848,6 +921,7 @@
       const { error } = await sb.from("loja_decisoes").update({ resposta: t.value.trim(), atualizado_em: em, atualizado_por: por }).eq("codigo", cod);
       const d = decisoes.find(x => x.codigo === cod); if (d && !error) Object.assign(d, { resposta: t.value.trim(), atualizado_em: em, atualizado_por: por });
       $("dec-" + cod).textContent = error ? "Não foi possível salvar. Verifique a internet." : `Salvo · ${quem(por)} · ${quando(em)}`;
+      const bt = document.querySelector(`[data-arq="${cod}"]`); if (bt) bt.disabled = vz(t.value);
     }, 800);
   });
 
