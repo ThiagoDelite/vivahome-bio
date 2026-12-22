@@ -265,6 +265,9 @@
   .dec-link button { background: none; border: 0; padding: 0; color: var(--ink); text-decoration: underline; cursor: pointer; font-size: 13px; }
   .regra { border: 1px solid var(--line); padding: 16px; display: grid; gap: 10px; margin-top: 12px; }
   .regra h3 { margin: 0; font-size: 15px; font-weight: 500; }
+  .regra.rascunho { border-color: var(--falta); border-style: dashed; }
+  .regra .tag { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--falta); }
+  .regra textarea.longo { min-height: 420px; font-size: 14px; line-height: 1.55; }
   .regra textarea { width: 100%; min-height: 70px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 10px 12px; border-radius: 0; font-size: 15px; resize: vertical; }
   .regra details { font-size: 13px; color: var(--muted); }
   .regra details summary { cursor: pointer; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; }
@@ -869,19 +872,24 @@
     $("v-faltas").innerHTML = FALTAS.map(([k, r]) => { const n = pecas.filter(p => falta(p, k)).length;
       return `<button type="button" data-k="${k}" title="${n} de ${total} peças: ${esc(r.toLowerCase())}"><span>${r}</span><span class="trilho"><i style="width:${cCarregou ? n / total * 100 : 0}%"></i></span><b>${cCarregou ? n : "—"} <small>/${total}</small></b></button>`; }).join("");
     const abertas = decisoes.filter(d => d.status !== "decidida"), decididas = decisoes.length - abertas.length;
+    const temRasc = abertas.some(d => d.status === "rascunho");
     $("decisoes").innerHTML = abertas.length ? abertas.map(d => `<div class="decisao"><b>${esc(d.codigo)}</b>
       <div><h3>${esc(d.assunto)}</h3><p>${esc(d.pergunta)}</p></div>
       <textarea data-dec="${esc(d.codigo)}" placeholder="Resposta">${esc(d.resposta || "")}</textarea>
       <small id="dec-${esc(d.codigo)}">${d.atualizado_em ? `${quem(d.atualizado_por)} · ${quando(d.atualizado_em)}` : "Sem resposta"}</small>
-      <div class="dec-acoes"><button type="button" data-arq="${esc(d.codigo)}" ${vz(d.resposta) ? "disabled" : ""}>Mover para Regras</button></div></div>`).join("")
+      <div class="dec-acoes">${d.status === "rascunho" ? `<button type="button" data-ir2="regras">Ver rascunho da regra</button>` : `<button type="button" data-arq="${esc(d.codigo)}" ${vz(d.resposta) ? "disabled" : ""}>Mover para Regras</button>`}</div></div>`).join("")
       : `<div class="vazio">${!cCarregou ? '<span class="girando"></span>' : decisoes.length ? "Nenhuma decisão em aberto." : "As decisões aparecem aqui depois que o banco for configurado."}</div>`;
-    $("dec-link").innerHTML = decididas ? `${decididas} ${decididas === 1 ? "decisão já tomada está" : "decisões já tomadas estão"} na aba Regras. <button type="button" data-ir2="regras">Ver regras</button>` : "";
+    $("dec-link").innerHTML = decididas || temRasc ? `${decididas} ${decididas === 1 ? "decisão já tomada está" : "decisões já tomadas estão"} na aba Regras. <button type="button" data-ir2="regras">Ver regras</button>` : "";
     renderRegras();
   }
   function renderRegras() {
     const el = $("regras"); if (!el) return;
-    const ds = decisoes.filter(d => d.status === "decidida");
-    el.innerHTML = ds.length ? ds.map(d => `<div class="regra"><h3>${esc(d.assunto)}</h3>
+    const ds = decisoes.filter(d => d.status === "rascunho").concat(decisoes.filter(d => d.status === "decidida"));
+    el.innerHTML = ds.length ? ds.map(d => d.status === "rascunho" ? `<div class="regra rascunho"><span class="tag">Rascunho · aguardando revisão</span><h3>${esc(d.assunto)}</h3>
+      <textarea class="longo" data-regra="${esc(d.codigo)}" aria-label="Rascunho: ${esc(d.assunto)}">${esc(d.regra || "")}</textarea>
+      <details><summary>Pergunta e resposta original</summary><p>${esc(d.pergunta)}</p><p>Resposta: ${esc(d.resposta || "")}${d.atualizado_por ? " · " + esc(quem(d.atualizado_por)) : ""}</p></details>
+      <div class="rod"><span id="rg-${esc(d.codigo)}">Edite à vontade. Quando estiver revisado, aprove.</span><button type="button" data-arq="${esc(d.codigo)}">Aprovar regra</button></div></div>`
+      : `<div class="regra"><h3>${esc(d.assunto)}</h3>
       <textarea data-regra="${esc(d.codigo)}" aria-label="Regra: ${esc(d.assunto)}">${esc(d.regra || d.resposta || "")}</textarea>
       <details><summary>Pergunta e resposta original</summary><p>${esc(d.pergunta)}</p><p>Resposta: ${esc(d.resposta || "")}${d.atualizado_por ? " · " + esc(quem(d.atualizado_por)) : ""}</p></details>
       <div class="rod"><span id="rg-${esc(d.codigo)}">${d.arquivado_em ? "Decidida em " + quando(d.arquivado_em) + (d.arquivado_por ? " · " + esc(quem(d.arquivado_por)) : "") : "Decidida"}</span><button type="button" data-reabrir="${esc(d.codigo)}">Reabrir</button></div></div>`).join("")
