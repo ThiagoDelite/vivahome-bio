@@ -342,6 +342,16 @@
     <div class="campo"><label for="l-senha">Senha</label><input id="l-senha" name="password" type="password" autocomplete="current-password" required></div>
     <div class="status erro" id="l-erro" hidden></div>
     <button class="btn cheio largo grande" type="submit" id="l-entrar">Entrar</button>
+    <button class="btn largo" type="button" id="l-esqueci" style="margin-top:10px">Esqueci minha senha</button>
+    <div class="status" id="l-aviso" hidden></div>
+  </form>
+  <form id="form-senha" hidden autocomplete="on">
+    <h1>Nova senha</h1>
+    <p class="sub caps muted">Defina a senha da área interna</p>
+    <div class="campo"><label for="s-nova">Nova senha</label><input id="s-nova" type="password" autocomplete="new-password" minlength="8" required></div>
+    <div class="campo"><label for="s-conf">Repita a senha</label><input id="s-conf" type="password" autocomplete="new-password" minlength="8" required></div>
+    <div class="status erro" id="s-erro" hidden></div>
+    <button class="btn cheio largo grande" type="submit" id="s-salvar">Salvar e entrar</button>
   </form>
 </section>
 
@@ -488,6 +498,27 @@
     bt.disabled = false; bt.textContent = "Entrar";
     if (error) { erro.textContent = /invalid/i.test(error.message) ? "Usuário ou senha incorretos." : "Não foi possível entrar. Verifique a internet."; erro.hidden = false; return; }
     $("l-senha").value = ""; mostrarApp();
+  });
+  function mostrarNovaSenha() { $("tela-app").hidden = true; $("tela-login").hidden = false; $("form-login").hidden = true; $("form-senha").hidden = false; }
+  $("l-esqueci").addEventListener("click", async () => {
+    const av = $("l-aviso"), erro = $("l-erro"); erro.hidden = true;
+    const u = $("l-usuario").value.trim();
+    if (!u) { erro.textContent = "Digite seu usuário ou e-mail acima e toque de novo em Esqueci minha senha."; erro.hidden = false; return; }
+    const { error } = await sb.auth.resetPasswordForEmail(emailDe(u), { redirectTo: location.origin + "/interno" });
+    av.textContent = error ? "Não foi possível enviar agora. Tente de novo em alguns minutos." : "Se este acesso existir, enviamos um link para " + emailDe(u) + ". Abra o e-mail neste aparelho e defina a nova senha.";
+    av.className = "status" + (error ? " erro" : " ok"); av.hidden = false;
+  });
+  $("form-senha").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const erro = $("s-erro"), bt = $("s-salvar"), a = $("s-nova").value, b = $("s-conf").value; erro.hidden = true;
+    if (a.length < 8) { erro.textContent = "Use pelo menos 8 caracteres."; erro.hidden = false; return; }
+    if (a !== b) { erro.textContent = "As duas senhas estão diferentes."; erro.hidden = false; return; }
+    bt.disabled = true; bt.innerHTML = `<span class="girando"></span> Salvando`;
+    const { error } = await sb.auth.updateUser({ password: a });
+    bt.disabled = false; bt.textContent = "Salvar e entrar";
+    if (error) { erro.textContent = "Não foi possível salvar. Abra de novo o link do e-mail (ele vale por pouco tempo)."; erro.hidden = false; return; }
+    $("s-nova").value = $("s-conf").value = ""; $("form-senha").hidden = true; $("form-login").hidden = false;
+    history.replaceState(null, "", location.pathname); mostrarApp();
   });
   $("btn-sair").addEventListener("click", async () => { if (sb) await sb.auth.signOut(); itens = []; mostrarLogin(); });
   function mostrarLogin() { $("tela-app").hidden = true; $("tela-login").hidden = false; fecharPainel(); }
@@ -1328,9 +1359,10 @@
   // ---------- Início ----------
   (async () => {
     if (!sb) { mostrarLogin(); return; }
+    const recuperando = /type=recovery/.test(location.hash);
+    sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") mostrarLogin(); if (ev === "PASSWORD_RECOVERY") mostrarNovaSenha(); });
     const { data: { session } } = await sb.auth.getSession();
-    session ? mostrarApp() : mostrarLogin();
-    sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") mostrarLogin(); });
+    if (recuperando && session) mostrarNovaSenha(); else session ? mostrarApp() : mostrarLogin();
   })();
 })();
 </script>
