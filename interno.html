@@ -648,6 +648,21 @@
   .visor-tam div { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
   .visor-tam button { height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid rgba(255,255,255,.4); background: none; color: #fff; font-size: 13px; cursor: pointer; }
   .visor-tam button[aria-pressed="true"] { background: #fff; color: #000; }
+
+  /* Catálogo em quadradinhos */
+  .lista.cards-q { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 12px; background: none; padding: 0; margin-top: 14px; }
+  @media (max-width: 600px) { .lista.cards-q { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+  .card-cat.card-q { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: var(--bg); transition: transform .18s, box-shadow .18s; }
+  .card-cat.card-q:hover, .card-cat.card-q:focus-visible { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,.10); }
+  .cq-foto { position: relative; display: block; aspect-ratio: 3 / 4; background-color: var(--surface); background-repeat: no-repeat; }
+  .cq-foto .selo { position: absolute; top: 8px; left: 8px; font-size: 11px; padding: 4px 9px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .cq-foto .selo.pendente { background: rgba(255,255,255,.85); color: #555; }
+  .cq-info { display: grid; gap: 3px; padding: 10px 12px 12px; min-width: 0; }
+  .card-cat.card-q p { margin: 0; }
+  .cq-num { font-size: 11.5px; color: var(--muted); }
+  .card-cat.card-q h3 { font-size: 13.5px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cq-preco { font-size: 12.5px; color: var(--ink); font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card-cat.card-q .falta-linha { font-size: 11.5px; line-height: 1.3; }
   /* Botão de tema */
   .btn-tema .ic-sol { display: none; }
   .btn-tema[aria-pressed="true"] .ic-sol { display: block; }
@@ -762,7 +777,7 @@
         <option value="novas">Criação: mais novas primeiro</option><option value="antigas">Criação: mais antigas primeiro</option>
         <option value="alterada">Última alteração</option></select><button type="button" class="btn" id="c-exportar">Exportar</button></div>
       <div id="c-avisos"></div>
-      <div class="lista" id="c-lista"></div>
+      <div class="lista cards-q" id="c-lista"></div>
       <div class="vazio" id="c-vazio"><strong>Carregando catálogo</strong><span class="girando"></span></div>
     </section>
     <section id="area-envio" hidden aria-labelledby="titulo-envio">
@@ -1468,9 +1483,10 @@
       const f = p.ficha || {}, capa = Number(f.capa) || 1;
       const preco = unificada(p) ? "Unificada na ficha " + pad(f.unificada_em) : temVar(f) ? f.variacoes.length + " tamanhos · " + f.variacoes.map(v => (v.nome || "?") + " " + (v.preco ? "R$ " + v.preco : "sem preço")).join(" · ")
         : f.preco_acao === "novo" || (!temPreco(p) && f.preco_novo) ? (f.preco_novo ? "R$ " + f.preco_novo : "") : p.preco_site;
-      return `<button type="button" class="card-cat" data-p="${p.peca}">${tile(p.peca, p.n_fotos, capa)}
-        <span style="min-width:0"><p>${pad(p.peca)} · ${esc(p.categoria)}</p><h3>${!duvidaOk(p) && !fechada(p) ? '<span class="ponto" title="Tem dúvida para confirmar"></span>' : ""}${esc(f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome)}</h3><p>${esc(preco || "sem preço")}</p>${faltasDe(p).length ? `<p class="falta-linha">Falta: ${esc(faltasDe(p).join(", "))}</p>` : ""}</span>
-        <span class="selo ${p.status}">${ST[p.status] || p.status}</span></button>`;
+      const cq = ordemFotos(p)[0] || capa, nn = p.n_fotos;
+      return `<button type="button" class="card-cat card-q" data-p="${p.peca}">
+        <span class="cq-foto" style="background-image:url('${fotoURL(p.peca)}');background-size:${nn * 100}% auto;background-position:${nn > 1 ? ((cq - 1) / (nn - 1)) * 100 : 0}% 50%"><span class="selo ${p.status}">${ST[p.status] || p.status}</span></span>
+        <span class="cq-info"><p class="cq-num">${pad(p.peca)} · ${esc(p.categoria)}</p><h3>${!duvidaOk(p) && !fechada(p) ? '<span class="ponto" title="Tem dúvida para confirmar"></span>' : ""}${esc(f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome)}</h3><p class="cq-preco">${esc(preco || "sem preço")}</p>${faltasDe(p).length ? `<p class="falta-linha">Falta: ${esc(faltasDe(p).join(", "))}</p>` : ""}</span></button>`;
     }).join("");
     renderEnvio();
     const v = $("c-vazio"); v.hidden = cCarregou && lista.length > 0;
