@@ -503,8 +503,13 @@
   let PERFIL = null;
   const pode = (a) => !!PERFIL && PERFIL.ativo && (PERFIL.papel === "admin" || (PERFIL.acessos || []).includes(a));
   const podeArea = (a) => a === "usuarios" ? !!PERFIL && PERFIL.papel === "admin" && PERFIL.ativo : pode(a);
-  function mostrarArea(area) {
+  // ---------- Botão voltar do navegador / mouse ----------
+  let areaAtual = null, voltandoPorCodigo = 0;
+  function mostrarArea(area, op = {}) {
     if (!areas.includes(area) || !podeArea(area)) return;
+    if (op.substituir) history.replaceState({ area }, "", "#" + area);
+    else if (!op.semHistorico && areaAtual !== area) history.pushState({ area }, "", "#" + area);
+    areaAtual = area;
     $("area-sem-acesso").hidden = true;
     areas.forEach(a => { $("area-" + a).hidden = a !== area; });
     if (area === "usuarios") carregarUsuarios();
@@ -562,7 +567,8 @@
     document.querySelectorAll("[data-ir]").forEach(b => { b.hidden = !podeArea(b.dataset.ir); });
     const primeira = areas.find(a => podeArea(a));
     if (!primeira) { areas.forEach(a => { $("area-" + a).hidden = true; }); $("area-sem-acesso").hidden = false; return; }
-    mostrarArea(pode("visao") ? "visao" : primeira);
+    const daUrl = location.hash.slice(1);
+    mostrarArea(podeArea(daUrl) ? daUrl : (pode("visao") ? "visao" : primeira), { substituir: true });
     if (pode("estoque")) carregar();
     if (pode("catalogo") || pode("visao") || pode("envio") || pode("regras")) carregarCatalogo();
     if (pode("leads")) carregarLeads();
@@ -636,12 +642,22 @@
 
   // ---------- Painel ----------
   const painel = $("painel"), corpo = $("corpo");
-  function abrirPainel(t) { $("painel-titulo").textContent = t; painel.hidden = false; painel.scrollTop = 0; document.body.style.overflow = "hidden"; }
-  function fecharPainel() {
+  function abrirPainel(t) { if (painel.hidden) history.pushState({ area: areaAtual, painel: true }, "", location.href); $("painel-titulo").textContent = t; painel.hidden = false; painel.scrollTop = 0; document.body.style.overflow = "hidden"; }
+  function fecharPainel(doVoltar) {
     if (typeof fp !== "undefined" && fp) { if (Object.keys(pendente).length) salvarAgora(); fp = null; }
+    const estavaAberto = !painel.hidden;
     painel.hidden = true; corpo.innerHTML = ""; document.body.style.overflow = "";
+    if (estavaAberto && doVoltar !== true && history.state && history.state.painel) { voltandoPorCodigo++; history.back(); }
   }
-  $("painel-fechar").addEventListener("click", fecharPainel);
+  $("painel-fechar").addEventListener("click", () => fecharPainel());
+  window.addEventListener("popstate", (e) => {
+    if (voltandoPorCodigo) { voltandoPorCodigo--; return; }
+    if (typeof visor !== "undefined" && !visor.hidden) { fecharVisor(true); return; }
+    if (!painel.hidden) { fecharPainel(true); return; }
+    if ($("tela-app").hidden) return;
+    const a = (e.state && e.state.area) || location.hash.slice(1) || "visao";
+    mostrarArea(podeArea(a) ? a : areas.find(x => podeArea(x)), { semHistorico: true });
+  });
   function status(txt, tipo) { const s = $("f-status"); if (!s) return; s.hidden = !txt; s.className = "status" + (tipo ? " " + tipo : ""); s.innerHTML = txt || ""; }
 
   let novo = null;
@@ -1320,7 +1336,7 @@
   // ---------- Visualizador de fotos ----------
   let vk = 1;
   const visor = $("visor");
-  function abrirVisor(k) { vk = k; visor.hidden = false; desenharVisor(); }
+  function abrirVisor(k) { vk = k; if (visor.hidden) history.pushState({ area: areaAtual, painel: true, visor: true }, "", location.href); visor.hidden = false; desenharVisor(); }
   function desenharVisor() {
     const n = fp.n_fotos, tirar = new Set(fp.ficha.fotos_tirar || []), capa = Number(fp.ficha.capa) || 1;
     const img = $("visor-img"); img.outerHTML = tile(fp.peca, n, vk).replace('class="ftile"', 'class="ftile" id="visor-img"');
@@ -1329,8 +1345,8 @@
     const c = $("visor-capa"); c.setAttribute("aria-pressed", capa === vk); c.textContent = capa === vk ? "É a capa" : "Usar como capa";
     $("visor-ant").disabled = vk <= 1; $("visor-prox").disabled = vk >= n;
   }
-  function fecharVisor() { visor.hidden = true; const y = painel.scrollTop; desenharFicha(); painel.scrollTop = y; carregarHistoricoCache(); }
-  $("visor-fechar").onclick = fecharVisor;
+  function fecharVisor(doVoltar) { const aberto = !visor.hidden; if (aberto && doVoltar !== true && history.state && history.state.visor) { voltandoPorCodigo++; history.back(); } visor.hidden = true; const y = painel.scrollTop; desenharFicha(); painel.scrollTop = y; carregarHistoricoCache(); }
+  $("visor-fechar").onclick = () => fecharVisor();
   $("visor-ant").onclick = () => { if (vk > 1) { vk--; desenharVisor(); } };
   $("visor-prox").onclick = () => { if (vk < fp.n_fotos) { vk++; desenharVisor(); } };
   $("visor-tirar").onclick = () => {
@@ -1355,6 +1371,7 @@
     if (Math.abs(dx) > 50) (dx < 0 ? $("visor-prox") : $("visor-ant")).click(); });
   document.addEventListener("keydown", e => { if (visor.hidden) return;
     if (e.key === "ArrowRight") $("visor-prox").click(); else if (e.key === "ArrowLeft") $("visor-ant").click(); else if (e.key === "Escape") fecharVisor(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && visor.hidden && !painel.hidden) fecharPainel(); });
 
   // ---------- Exportar planilha do catálogo ----------
   $("c-exportar").addEventListener("click", () => {
