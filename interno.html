@@ -1196,6 +1196,7 @@
 
       <div class="status ${p.status === "na_loja" ? "ok" : ""}" id="fx-status">${fichaStatusHTML(p, falta)}</div>
       <div class="duas"><button type="button" class="btn" id="fx-ant" ${idx <= 0 ? "disabled" : ""}>‹ Anterior</button><button type="button" class="btn" id="fx-prox" ${idx >= pecas.length - 1 ? "disabled" : ""}>Próxima ›</button></div>
+      ${PERFIL && PERFIL.papel === "admin" ? `<button type="button" class="btn largo" id="fx-excluir" style="color:var(--danger);border-color:var(--danger)">Excluir produto</button>` : ""}
       <div class="hist" id="fx-hist"></div>
       <div class="salvo" id="fx-salvo" style="opacity:0">Salvo</div>`;
     ligarFicha();
@@ -1239,7 +1240,21 @@
       const s = new Set(fp.ficha.fotos_tirar || []); s.delete(Number(b.dataset.r)); mudar({ fotos_tirar: [...s].sort((a, c) => a - c) }, true); };
     if ($("fx-lixo-tudo")) $("fx-lixo-tudo").onclick = () => mudar({ fotos_tirar: [] }, true);
     corpo.querySelectorAll("[data-st]").forEach(b => b.onclick = () => mudarStatus(b.dataset.st));
+    if ($("fx-excluir")) $("fx-excluir").onclick = excluirProduto;
     $("fx-ant").onclick = () => irPara(-1); $("fx-prox").onclick = () => irPara(1);
+  }
+  async function excluirProduto() {
+    const alvo = fp; if (!alvo) return;
+    const nome = nomeP(alvo);
+    if (!confirm(`Excluir a ficha ${pad(alvo.peca)} · ${nome}?\n\nA ficha, as respostas e o histórico dela serão apagados de vez. Isso não pode ser desfeito.`)) return;
+    clearTimeout(salvarTimer); pendente = {};
+    const { error, data } = await sb.from("catalogo").delete().eq("peca", alvo.peca).select("peca");
+    if (error || !data || !data.length) { alert("Não foi possível excluir. Só administradores podem excluir produtos."); return; }
+    const item = itens.find(i => (i.codigo || "") === "VH-" + pad(alvo.peca));
+    if (item && confirm(`A peça também está no Estoque (${item.nome}). Remover de lá também?`)) {
+      await sb.from("estoque").delete().eq("id", item.id); carregar();
+    }
+    pecas = pecas.filter(p => p !== alvo); fp = null; fecharPainel(); renderCatalogo(); renderVisao();
   }
   async function irPara(d) { await salvarAgora(); const i = pecas.indexOf(fp) + d; if (pecas[i]) { painel.scrollTop = 0; abrirFicha(pecas[i].peca); } }
 
