@@ -422,7 +422,11 @@
       <div class="chips" id="c-chips"></div>
       <p class="falta-rot">O que falta</p>
       <div class="chips falta" id="c-falta"></div>
-      <div class="filtros"><select id="c-cat" aria-label="Categoria"></select><button type="button" class="btn" id="c-exportar">Exportar</button></div>
+      <div class="filtros"><select id="c-cat" aria-label="Categoria"></select><select id="c-ord" aria-label="Ordenar">
+        <option value="num">Número crescente</option><option value="num-desc">Número decrescente</option>
+        <option value="az">Nome de A a Z</option><option value="za">Nome de Z a A</option>
+        <option value="novas">Criação: mais novas primeiro</option><option value="antigas">Criação: mais antigas primeiro</option>
+        <option value="alterada">Última alteração</option></select><button type="button" class="btn" id="c-exportar">Exportar</button></div>
       <div id="c-avisos"></div>
       <div class="lista" id="c-lista"></div>
       <div class="vazio" id="c-vazio"><strong>Carregando catálogo</strong><span class="girando"></span></div>
@@ -917,7 +921,7 @@
     if (a.error) {
       const falta = /does not exist|relation|schema cache/i.test(a.error.message || "");
       $("c-avisos").innerHTML = `<div class="aviso erro">${falta ? "O catálogo ainda não foi criado no banco. Rode o arquivo catalogo-configuracao.sql no Supabase." : "Não foi possível carregar o catálogo. Verifique a internet."}</div>`;
-    } else { const ORD = { 61: 1.1, 62: 1.2, 54: 2.1, 55: 2.2, 56: 4.1, 57: 4.2, 58: 4.3, 59: 50.1, 60: 3.1, 17: 11.1, 64: 14.1, 63: 19.1, 65: 23.1 }; pecas = (a.data || []).sort((x, y) => (ORD[x.peca] || x.peca) - (ORD[y.peca] || y.peca)); $("c-avisos").innerHTML = ""; }
+    } else { const ORD = { 61: 1.1, 62: 1.2, 54: 2.1, 55: 2.2, 56: 4.1, 57: 4.2, 58: 4.3, 59: 50.1, 60: 3.1, 17: 11.1, 64: 14.1, 63: 19.1, 65: 23.1 }; pecas = a.data || []; ordenarPecas(); $("c-avisos").innerHTML = ""; }
     if (!b.error) decisoes = b.data || [];
     renderCatalogo(); renderVisao();
   }
@@ -1010,7 +1014,18 @@
     }, 800);
   });
 
+  let cOrd = "num"; try { cOrd = localStorage.getItem("vh-ordem") || "num"; } catch (e) {}
+  // Os números das fichas seguem a ordem em que foram criadas: número maior = ficha mais nova
+  function ordenarPecas() {
+    const nm = (p) => { const f = p.ficha || {}; return (f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome) || ""; };
+    const cmpNome = (a, b) => nm(a).localeCompare(nm(b), "pt-BR", { sensitivity: "base", numeric: true }) || a.peca - b.peca;
+    const tempo = (p) => p.atualizado_em ? Date.parse(p.atualizado_em) : 0;
+    const F = { num: (a, b) => a.peca - b.peca, "num-desc": (a, b) => b.peca - a.peca, az: cmpNome, za: (a, b) => -cmpNome(a, b),
+      novas: (a, b) => b.peca - a.peca, antigas: (a, b) => a.peca - b.peca, alterada: (a, b) => tempo(b) - tempo(a) || a.peca - b.peca };
+    pecas.sort(F[cOrd] || F.num);
+  }
   function renderCatalogo() {
+    if ($("c-ord").value !== cOrd) $("c-ord").value = cOrd;
     const cats = [...new Set(pecas.map(p => p.categoria))];
     const sel = $("c-cat");
     if (sel.options.length !== cats.length + 1) sel.innerHTML = `<option value="">Todas as categorias</option>` + cats.map(c => `<option>${esc(c)}</option>`).join("");
@@ -1108,6 +1123,7 @@
     i.qtd += b.dataset.mais ? 1 : -1; if (i.qtd <= 0) envItens = envItens.filter(x => x !== i); renderEnvio(); });
   $("c-busca").addEventListener("input", e => { cTermo = e.target.value; renderCatalogo(); });
   $("c-cat").addEventListener("change", e => { cCat = e.target.value; renderCatalogo(); });
+  $("c-ord").addEventListener("change", e => { cOrd = e.target.value; try { localStorage.setItem("vh-ordem", cOrd); } catch (er) {} ordenarPecas(); renderCatalogo(); });
   $("c-falta").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { cFalta = cFalta === b.dataset.k ? "" : b.dataset.k; renderCatalogo(); } });
   $("v-faltas").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return;
     cFalta = b.dataset.k; cFiltro = "todas"; cCat = ""; cTermo = ""; $("c-busca").value = ""; renderCatalogo(); mostrarArea("catalogo"); window.scrollTo(0, 0); });
