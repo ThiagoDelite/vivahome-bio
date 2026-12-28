@@ -578,6 +578,35 @@
   .leg-tr { display: block; height: 6px; border-radius: 99px; background: var(--surface); overflow: hidden; }
   .leg-tr i { display: block; height: 100%; border-radius: 99px; }
   .st-leg > button small { font-size: 12px; color: var(--muted); }
+
+  /* Filtros em leque (Catálogo) */
+  .dd-linha { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .dd { position: relative; }
+  .dd-btn { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 14px 6px 14px; border: 0; border-radius: 16px; background: var(--bg); color: var(--ink); cursor: pointer; text-align: left; min-width: 200px; }
+  .dd-btn > .ic:first-child { color: var(--muted); }
+  .dd-txt { flex: 1; display: grid; line-height: 1.2; }
+  .dd-txt small { font-size: 11.5px; color: var(--muted); }
+  .dd-txt b { font-size: 14px; font-weight: 500; }
+  .dd-seta { color: var(--muted); transition: transform .2s; }
+  .dd.aberto .dd-seta { transform: rotate(180deg); }
+  .dd.ativo .dd-btn { box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .dd.ativo#dd-falta .dd-btn > .ic:first-child { color: var(--c-ambar); }
+  .dd-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 15; min-width: 250px; background: var(--bg); border-radius: 16px; padding: 6px; display: grid; gap: 2px; box-shadow: 0 16px 40px rgba(0,0,0,.16);
+    opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: top left; pointer-events: none; visibility: hidden; transition: opacity .16s, transform .16s, visibility 0s .16s; }
+  .dd::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; }
+  .dd.aberto .dd-menu { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition: opacity .16s, transform .16s; }
+  .dd-menu .chip { display: flex; align-items: center; gap: 10px; width: 100%; height: 42px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--ink); font-size: 14px; text-align: left; transition: background .15s; }
+  .dd-menu .chip span { flex: 1; }
+  .dd-menu .chip small { opacity: 1; color: var(--muted); font-variant-numeric: tabular-nums; margin: 0; }
+  .dd-menu .chip .ic { color: var(--muted); }
+  .dd-menu .chip:hover, .dd-menu .chip:focus-visible { background: var(--surface); }
+  .dd-menu .chip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+  .dd-menu .chip[aria-pressed="true"] small, .dd-menu .chip[aria-pressed="true"] .ic { color: var(--on-ink); opacity: .8; }
+  .dd-menu.falta .chip.zero { color: var(--muted); }
+  .dd-menu.falta .chip:not(.zero):not([aria-pressed="true"]) small { color: var(--c-ambar); font-weight: 600; }
+  .dd-menu.falta .chip[data-k=""] { border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; margin-top: 4px; }
+  .dd-limpar { border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 13px; padding: 8px; }
+  @media (max-width: 600px) { .dd { flex: 1 1 0; min-width: 0; } .dd-btn { min-width: 0; width: 100%; } .dd#dd-falta .dd-menu { left: auto; right: 0; transform-origin: top right; } .dd-menu { min-width: min(280px, 88vw); } }
   /* Botão de tema */
   .btn-tema .ic-sol { display: none; }
   .btn-tema[aria-pressed="true"] .ic-sol { display: block; }
@@ -679,9 +708,13 @@
     <section id="area-catalogo" hidden aria-labelledby="titulo-catalogo">
       <div class="area-intro"><span class="caps muted">Vivá Objetos · 64 peças</span><h1 id="titulo-catalogo">Catálogo para aprovação</h1><p>Toque numa peça para conferir fotos, nome, preço, estoque e medidas da embalagem. Tudo é salvo na hora.</p></div>
       <div class="pilha"><input class="busca" id="c-busca" type="search" placeholder="Buscar por nome, número ou SKU" aria-label="Buscar no catálogo"></div>
-      <div class="chips" id="c-chips"></div>
-      <p class="falta-rot">O que falta</p>
-      <div class="chips falta" id="c-falta"></div>
+      <div class="dd-linha">
+        <div class="dd" id="dd-sit"><button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span class="dd-txt"><small>Situação</small><b id="dd-sit-v">Todas</b></span><svg class="ic dd-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="dd-menu" id="c-chips" role="menu"></div></div>
+        <div class="dd" id="dd-falta"><button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/></svg><span class="dd-txt"><small>O que falta</small><b id="dd-falta-v">Qualquer</b></span><svg class="ic dd-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="dd-menu falta" id="c-falta" role="menu"></div></div>
+        <button type="button" class="dd-limpar" id="dd-limpar" hidden>Limpar filtros</button>
+      </div>
       <div class="filtros"><select id="c-cat" aria-label="Categoria"></select><select id="c-ord" aria-label="Ordenar">
         <option value="num">Número crescente</option><option value="num-desc">Número decrescente</option>
         <option value="az">Nome de A a Z</option><option value="za">Nome de Z a A</option>
@@ -1378,10 +1411,15 @@
     if (sel.options.length !== cats.length + 1) sel.innerHTML = `<option value="">Todas as categorias</option>` + cats.map(c => `<option>${esc(c)}</option>`).join("");
     sel.value = cCat;
     const passa = (p, f) => f === "todas" || (f === "duvida" ? !duvidaOk(p) && !fechada(p) : p.status === f);
-    $("c-chips").innerHTML = FILTROS.map(([k, r]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${k === cFiltro}">${r}<small>${pecas.filter(p => passa(p, k)).length}</small></button>`).join("");
+    $("c-chips").innerHTML = FILTROS.map(([k, r]) => `<button type="button" class="chip" data-f="${k}" role="menuitemradio" aria-pressed="${k === cFiltro}"><span>${r}</span><small>${pecas.filter(p => passa(p, k)).length}</small></button>`).join("");
     const t = norm(cTermo);
     $("c-falta").innerHTML = FALTAS.map(([k, r]) => { const n = pecas.filter(p => passa(p, cFiltro) && falta(p, k)).length;
-      return `<button type="button" class="chip${n ? "" : " zero"}" data-k="${k}" aria-pressed="${k === cFalta}">${r}<small>${n}</small></button>`; }).join("");
+      return `<button type="button" class="chip${n ? "" : " zero"}" data-k="${k}" role="menuitemradio" aria-pressed="${k === cFalta}">${icone(k)}<span>${r}</span><small>${n}</small></button>`; }).join("")
+      + `<button type="button" class="chip" data-k="" role="menuitemradio" aria-pressed="${!cFalta}"><span>Qualquer (sem filtro)</span></button>`;
+    $("dd-sit-v").textContent = (FILTROS.find(f => f[0] === cFiltro) || FILTROS[0])[1];
+    $("dd-falta-v").textContent = cFalta ? (FALTAS.find(f => f[0] === cFalta) || ["", "Qualquer"])[1] : "Qualquer";
+    $("dd-sit").classList.toggle("ativo", cFiltro !== "todas"); $("dd-falta").classList.toggle("ativo", !!cFalta);
+    $("dd-limpar").hidden = cFiltro === "todas" && !cFalta;
     const lista = pecas.filter(p => passa(p, cFiltro)).filter(p => !cFalta || falta(p, cFalta)).filter(p => !cCat || p.categoria === cCat)
       .filter(p => !t || norm([pad(p.peca), p.peca, p.nome, p.sku, p.ficha && p.ficha.nome_novo].join(" ")).includes(t));
     $("c-lista").innerHTML = lista.map(p => {
@@ -1396,7 +1434,18 @@
     const v = $("c-vazio"); v.hidden = cCarregou && lista.length > 0;
     v.innerHTML = !cCarregou ? `<strong>Carregando catálogo</strong><span class="girando"></span>` : !pecas.length ? `<strong>Catálogo vazio</strong>Configure o banco para ver as peças.` : `<strong>Nada encontrado</strong>Ajuste a busca ou o filtro.`;
   }
-  $("c-chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { cFiltro = b.dataset.f; renderCatalogo(); } });
+  $("c-chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { cFiltro = b.dataset.f; fecharDD(); renderCatalogo(); } });
+  function fecharDD() { document.querySelectorAll(".dd.aberto").forEach(d => { d.classList.remove("aberto"); d.querySelector(".dd-btn").setAttribute("aria-expanded", "false"); }); }
+  document.querySelectorAll(".dd").forEach(d => {
+    const abrir = () => { if (d.classList.contains("aberto")) return; fecharDD(); d.classList.add("aberto"); d.querySelector(".dd-btn").setAttribute("aria-expanded", "true"); };
+    let t = null;
+    d.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { clearTimeout(t); abrir(); } });
+    d.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { clearTimeout(t); t = setTimeout(() => { d.classList.remove("aberto"); d.querySelector(".dd-btn").setAttribute("aria-expanded", "false"); }, 220); } });
+    d.querySelector(".dd-btn").addEventListener("click", e => { e.stopPropagation(); const ab = d.classList.contains("aberto"); if (ab && e.detail !== 0 && matchMedia("(hover: hover)").matches) return; ab ? fecharDD() : abrir(); });
+  });
+  document.addEventListener("click", e => { if (!e.target.closest(".dd")) fecharDD(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") fecharDD(); });
+  $("dd-limpar").addEventListener("click", () => { cFiltro = "todas"; cFalta = ""; renderCatalogo(); });
 
   // ---------- Montar envio (pedido com várias peças) ----------
   var envItens = [], envTermo = "";
@@ -1471,7 +1520,7 @@
   $("c-busca").addEventListener("input", e => { cTermo = e.target.value; renderCatalogo(); });
   $("c-cat").addEventListener("change", e => { cCat = e.target.value; renderCatalogo(); });
   $("c-ord").addEventListener("change", e => { cOrd = e.target.value; try { localStorage.setItem("vh-ordem", cOrd); } catch (er) {} ordenarPecas(); renderCatalogo(); });
-  $("c-falta").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { cFalta = cFalta === b.dataset.k ? "" : b.dataset.k; renderCatalogo(); } });
+  $("c-falta").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { cFalta = b.dataset.k; fecharDD(); renderCatalogo(); } });
   $("v-faltas").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return;
     cFalta = b.dataset.k; cFiltro = "todas"; cCat = ""; cTermo = ""; $("c-busca").value = ""; renderCatalogo(); mostrarArea("catalogo"); window.scrollTo(0, 0); });
   $("c-lista").addEventListener("click", e => { const b = e.target.closest(".card-cat"); if (b) abrirFicha(Number(b.dataset.p)); });
