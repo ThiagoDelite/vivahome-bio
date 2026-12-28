@@ -518,7 +518,7 @@
   .fx-st .ic { width: 16px; height: 16px; stroke-width: 2.2; }
   .fx-rot { color: var(--muted); }
   .fx-val { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .fx-val.vazio { color: var(--c-ambar); font-weight: 400; }
+  .fx-val.pend { color: var(--c-ambar); font-weight: 400; }
   .fx-rapido { flex: none; height: 36px; padding: 0 14px; border-radius: 99px; border: 0; background: var(--ink); color: var(--on-ink); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
   .fx-editar { flex: none; height: 36px; padding: 0 10px; border: 0; background: none; color: var(--muted); font-size: 13px; cursor: pointer; }
   .fx-corpo-item.bloco { background: none; border-radius: 0; padding: 0 16px 16px; }
@@ -1446,7 +1446,7 @@
   function itemHTML(i, body) {
     const ab = abertos.has(i.k);
     return `<section class="fx-item${i.ok ? " ok" : ""}${ab ? " aberto" : ""}" data-item="${i.k}">
-      <div class="fx-linha"><button type="button" class="fx-abre" data-abre="${i.k}" aria-expanded="${ab}"><span class="fx-st">${i.ok ? okIc : pendIc}</span><span class="fx-rot">${i.rot}</span><span class="fx-val${!i.val || i.vazio ? " vazio" : ""}">${esc(i.val || "Falta preencher")}</span></button>
+      <div class="fx-linha"><button type="button" class="fx-abre" data-abre="${i.k}" aria-expanded="${ab}"><span class="fx-st">${i.ok ? okIc : pendIc}</span><span class="fx-rot">${i.rot}</span><span class="fx-val${!i.val || i.vazio ? " pend" : ""}">${esc(i.val || "Falta preencher")}</span></button>
       ${i.rapido && !ab ? `<button type="button" class="fx-rapido" data-rapido="${i.k}">✓ ${esc(i.rapido)}</button>` : `<button type="button" class="fx-editar" data-abre="${i.k}">${ab ? "Fechar" : i.ok ? "Editar" : "Abrir"}</button>`}</div>
       <div class="fx-corpo-item bloco">${body}</div></section>`;
   }
@@ -1536,7 +1536,7 @@
     s.innerHTML = fichaStatusHTML(fp, faltam(fp)); ligarRodape();
     itensFicha(fp).forEach(i => { const el = corpo.querySelector(`.fx-item[data-item="${i.k}"]`); if (!el) return;
       el.classList.toggle("ok", i.ok); el.querySelector(".fx-st").innerHTML = i.ok ? okIc : pendIc;
-      const v = el.querySelector(".fx-val"); v.textContent = i.val || "Falta preencher"; v.classList.toggle("vazio", !i.val || !!i.vazio); });
+      const v = el.querySelector(".fx-val"); v.textContent = i.val || "Falta preencher"; v.classList.toggle("pend", !i.val || !!i.vazio); });
     const pg = $("fx-prog"); if (pg) pg.innerHTML = progHTML(fp);
   }
   const nomePatch = () => { const v = $("fx-nome").value.trim(); return v && v !== fp.nome ? { nome_acao: "trocar", nome_novo: v } : { nome_acao: "manter", nome_novo: "" }; };
@@ -1567,7 +1567,7 @@
     corpo.querySelectorAll("[data-usar]").forEach(b => b.onclick = () => mudar(temPreco(fp) ? { preco_acao: "novo", preco_novo: b.dataset.usar } : { preco_novo: b.dataset.usar }, true));
     $("fx-grade").onclick = (e) => { if (arrastou) return; const b = e.target.closest("button[data-k]"); if (b) abrirVisor(Number(b.dataset.k)); };
     corpo.querySelectorAll(".fx-capa").forEach(b => b.onclick = () => abrirVisor(Number(b.dataset.k)));
-    if (window.Sortable) Sortable.create($("fx-grade"), { animation: 160, delay: 160, delayOnTouchOnly: true, ghostClass: "arrastando", chosenClass: "escolhida",
+    if (window.Sortable) Sortable.create($("fx-grade"), { animation: 160, delay: 160, delayOnTouchOnly: true, forceFallback: true, fallbackTolerance: 5, ghostClass: "arrastando", chosenClass: "escolhida",
       onStart: () => { arrastou = true; },
       onEnd: () => { setTimeout(() => { arrastou = false; }, 60); const nova = [...$("fx-grade").querySelectorAll("button[data-k]")].map(b => Number(b.dataset.k));
         if (nova.join() !== ordemFotos(fp).join()) mudar({ ordem: nova, capa: nova[0] }, true); } });
