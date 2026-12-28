@@ -1168,7 +1168,7 @@
       <div class="bloco"><div class="rot"><span>Texto do anúncio</span>${feito(!falta.includes("texto"))}</div>
         <textarea id="fx-texto" style="min-height:140px" placeholder="Texto que aparece no anúncio">${esc(f.texto_acao === "corrigir" && f.texto_correcao ? f.texto_correcao : (/^Anúncio ainda não criado/.test(p.texto || "") ? "" : p.texto || ""))}</textarea>
         <div class="linha" style="justify-content:space-between;flex-wrap:wrap"><span style="font-size:12px;white-space:normal">${f.texto_acao === "corrigir" && f.texto_correcao ? "Texto editado. O texto original continua guardado no cadastro." : "Edite o texto acima se quiser mudar."}</span>
-          ${f.texto_acao ? "" : `<button type="button" class="btn" id="fx-texto-ok">Aprovar texto</button>`}</div></div>
+          ${f.texto_acao === "aprovado" || (f.texto_acao === "corrigir" && f.texto_correcao) ? "" : `<button type="button" class="btn" id="fx-texto-ok">Aprovar texto</button>`}</div></div>
 
       <div class="bloco"><div class="rot"><span>NCM e origem · preenchido pelo contador</span></div>
         <input class="solto" data-campo="ncm" value="${esc(f.ncm || "")}" placeholder="Ex.: 7013.99.00 · nacional"></div>
