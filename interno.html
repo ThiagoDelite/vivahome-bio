@@ -1437,6 +1437,9 @@
       <div class="bloco"><div class="rot"><span>${id ? "Definir nova senha" : "Senha inicial"}</span></div>
         <input class="solto" id="u-senha" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
         <input class="solto" id="u-senha2" type="password" autocomplete="new-password" placeholder="Repita a senha">
+        <div class="duas"><button type="button" class="btn" id="u-gerar">Gerar senha forte</button><button type="button" class="btn" id="u-ver">Mostrar senha</button></div>
+        <div class="duas" id="u-copia-box" hidden><input class="solto" id="u-copia" readonly style="font-family:monospace"><button type="button" class="btn cheio" id="u-copiar">Copiar</button></div>
+        <p class="muted" style="margin:0;font-size:12px">Copie a senha agora para passar à pessoa. Depois de salva, ela fica criptografada e não pode ser vista de novo, nem pelo administrador.</p>
         ${id ? `<button type="button" class="btn" id="u-salvar-senha">Salvar nova senha</button>` : ""}</div>
       <div class="status" id="u-status" hidden></div>
       <button type="button" class="btn cheio largo grande" id="u-salvar">${id ? "Salvar alterações" : "Criar usuário"}</button>
@@ -1446,12 +1449,18 @@
     $("u-papel").onclick = (e) => { const b = e.target.closest("button[data-v]"); if (!b || b.disabled) return; const sel = lerAcessos(); papel = b.dataset.v;
       $("u-papel").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === papel)); $("u-acessos-box").innerHTML = acessosHTML(sel, papel); };
     if ($("u-ativo")) $("u-ativo").onclick = (e) => { const b = e.target.closest("button[data-v]"); if (!b || b.disabled) return; $("u-ativo").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); };
+    const mostrarCopia = (v) => { $("u-copia").value = v; $("u-copia-box").hidden = !v; };
+    $("u-gerar").onclick = () => { const cs = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%"; const r = new Uint32Array(14); crypto.getRandomValues(r);
+      const v = [...r].map(n => cs[n % cs.length]).join(""); $("u-senha").value = $("u-senha2").value = v; mostrarCopia(v); };
+    $("u-ver").onclick = () => { const vis = $("u-senha").type === "password"; $("u-senha").type = $("u-senha2").type = vis ? "text" : "password"; $("u-ver").textContent = vis ? "Esconder senha" : "Mostrar senha"; if (vis && $("u-senha").value) mostrarCopia($("u-senha").value); };
+    $("u-senha").addEventListener("input", () => { if (!$("u-copia-box").hidden) mostrarCopia($("u-senha").value); });
+    $("u-copiar").onclick = async () => { try { await navigator.clipboard.writeText($("u-copia").value); } catch (e) { $("u-copia").select(); document.execCommand("copy"); } $("u-copiar").textContent = "Copiado"; setTimeout(() => { const b = $("u-copiar"); if (b) b.textContent = "Copiar"; }, 1500); };
     const lerSenha = () => { const a = $("u-senha").value, b = $("u-senha2").value;
       if (a.length < 8) { st("A senha precisa ter pelo menos 8 caracteres.", true); return null; }
       if (a !== b) { st("As duas senhas estão diferentes.", true); return null; } return a; };
     if ($("u-salvar-senha")) $("u-salvar-senha").onclick = async () => { const s1 = lerSenha(); if (!s1) return;
       const { error } = await sb.rpc("admin_definir_senha", { p_user: id, p_senha: s1 });
-      if (error) return st(msgErro(error), true); $("u-senha").value = $("u-senha2").value = ""; st("Senha alterada. Passe a senha nova para a pessoa por um canal seguro."); };
+      if (error) return st(msgErro(error), true); mostrarCopia(s1); $("u-senha").value = $("u-senha2").value = ""; st("Senha alterada. Copie acima e passe para a pessoa por um canal seguro; ela não poderá ser vista de novo."); };
     $("u-salvar").onclick = async () => {
       const nome = $("u-nome").value.trim(), acessos = papel === "admin" ? ACESSOS.map(a => a[0]) : lerAcessos();
       if (!id) {
@@ -1459,7 +1468,8 @@
         const s1 = lerSenha(); if (!s1) return;
         const { error } = await sb.rpc("admin_criar_usuario", { p_email: em, p_senha: s1, p_nome: nome || em.split("@")[0], p_papel: papel, p_acessos: acessos });
         if (error) return st(msgErro(error), true);
-        fecharPainel(); uAviso(`Usuário criado: ${em}. Ele entra com este login e a senha inicial.`); return carregarUsuarios();
+        mostrarCopia(s1); $("u-salvar").disabled = true; $("u-salvar").textContent = "Usuário criado";
+        st(`Usuário criado: ${em}. Copie a senha acima antes de fechar; ela não poderá ser vista de novo.`); return carregarUsuarios();
       }
       const ativo = $("u-ativo") ? $("u-ativo").querySelector('[aria-pressed="true"]').dataset.v === "1" : true;
       const { error } = await sb.rpc("admin_salvar_perfil", { p_user: id, p_nome: nome, p_papel: papel, p_acessos: acessos, p_ativo: ativo });
