@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script>
   // ============ CONFIGURAÇÃO (Supabase > Project Settings > API) ============
   // A chave "anon" é pública por natureza; a proteção vem do login e das regras do banco.
@@ -489,6 +490,59 @@
   .grade-fotos button.capa { outline-offset: -2px; }
   .prev { border-radius: 14px; }
 
+
+  /* Ficha em lista de conferência */
+  .corpo.ficha-larga { max-width: 1180px; padding-top: 4px; }
+  .fx-cab { position: sticky; top: 68px; z-index: 3; background: var(--fundo); display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 4px 0 12px; }
+  .fx-cab-t { flex: 1 1 300px; min-width: 0; }
+  .fx-cab h2 { margin: 2px 0 0; font-size: 20px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
+  .fx-prog { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .fx-prog .trilho { display: block; width: 110px; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .fx-prog .trilho i { display: block; height: 100%; background: var(--ink); border-radius: 99px; transition: width .3s; }
+  .salvo-cab { font-size: 12px; color: var(--ok); transition: opacity .3s; }
+  .fx-grid { display: grid; gap: 14px; }
+  @media (min-width: 1000px) { .fx-grid { grid-template-columns: 360px minmax(0, 1fr); align-items: start; } .fx-fotos { position: sticky; top: 150px; } }
+  .fx-capa { display: none; border: 0; padding: 0; background: none; cursor: zoom-in; }
+  @media (min-width: 1000px) { .fx-capa { display: block; justify-self: center; } .fx-capa .ftile { height: 360px; width: auto; border-radius: 12px; } }
+  .dica-fotos { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .grade-fotos button { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  .grade-fotos button.arrastando { opacity: .3; }
+  .grade-fotos button.escolhida { outline: 2px solid var(--falta); outline-offset: -2px; }
+  .fx-itens { display: grid; gap: 8px; align-content: start; }
+  .fx-item { background: var(--bg); border-radius: 16px; }
+  .fx-item.aberto { box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .fx-linha { display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; }
+  .fx-abre { flex: 1; min-width: 0; display: grid; grid-template-columns: 30px minmax(120px, 180px) minmax(0, 1fr); align-items: center; gap: 4px 12px; border: 0; background: none; padding: 10px; text-align: left; cursor: pointer; color: var(--ink); font-size: 14px; }
+  .fx-st { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(201,162,39,.16); color: var(--c-ambar); }
+  .fx-item.ok .fx-st { background: rgba(47,122,69,.15); color: var(--c-verde); }
+  .fx-st .ic { width: 16px; height: 16px; stroke-width: 2.2; }
+  .fx-rot { color: var(--muted); }
+  .fx-val { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fx-val.vazio { color: var(--c-ambar); font-weight: 400; }
+  .fx-rapido { flex: none; height: 36px; padding: 0 14px; border-radius: 99px; border: 0; background: var(--ink); color: var(--on-ink); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+  .fx-editar { flex: none; height: 36px; padding: 0 10px; border: 0; background: none; color: var(--muted); font-size: 13px; cursor: pointer; }
+  .fx-corpo-item.bloco { background: none; border-radius: 0; padding: 0 16px 16px; }
+  .fx-item:not(.aberto) .fx-corpo-item { display: none; }
+  @media (max-width: 640px) {
+    .fx-abre { grid-template-columns: 30px minmax(0, 1fr); padding: 8px; }
+    .fx-st { grid-row: span 2; }
+    .fx-rot { font-size: 12px; }
+    .fx-corpo-item.bloco { padding: 0 12px 14px; }
+    .fx-cab { top: 68px; }
+    .fx-cab h2 { font-size: 17px; }
+  }
+  .fx-mais { padding: 6px 4px; }
+  .fx-mais > summary { cursor: pointer; font-size: 14px; font-weight: 500; list-style: none; padding: 8px 6px; }
+  .fx-mais > summary::before { content: "▸ "; color: var(--muted); }
+  .fx-mais[open] > summary::before { content: "▾ "; }
+  .fx-mais > summary span { font-weight: 400; color: var(--muted); font-size: 13px; }
+  .fx-mais-corpo { display: grid; gap: 12px; margin-top: 6px; }
+  .fx-rodape { position: sticky; bottom: 0; z-index: 3; background: var(--fundo); border-top: 1px solid var(--line); display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 12px 0; }
+  .fx-info { flex: 1 1 240px; font-size: 13.5px; color: var(--muted); }
+  .fx-info b { color: var(--ink); font-weight: 500; }
+  .fx-botoes { display: flex; gap: 8px; flex: 1 1 auto; justify-content: flex-end; }
+  .fx-seta { width: 50px; padding: 0; font-size: 22px; flex: none; }
+  @media (max-width: 640px) { .fx-botoes { width: 100%; } .fx-botoes .btn:not(.fx-seta) { flex: 1; padding: 0 10px; } }
   /* Botão de tema */
   .btn-tema .ic-sol { display: none; }
   .btn-tema[aria-pressed="true"] .ic-sol { display: block; }
@@ -840,7 +894,7 @@
 
   // ---------- Painel ----------
   const painel = $("painel"), corpo = $("corpo");
-  function abrirPainel(t) { if (painel.hidden) history.pushState({ area: areaAtual, painel: true }, "", location.href); $("painel-titulo").textContent = t; painel.hidden = false; painel.scrollTop = 0; document.body.style.overflow = "hidden"; }
+  function abrirPainel(t) { if (painel.hidden) history.pushState({ area: areaAtual, painel: true }, "", location.href); $("painel-titulo").textContent = t; painel.hidden = false; painel.scrollTop = 0; document.body.style.overflow = "hidden"; corpo.classList.remove("ficha-larga"); }
   function fecharPainel(doVoltar) {
     if (typeof fp !== "undefined" && fp) { if (Object.keys(pendente).length) salvarAgora(); fp = null; }
     const estavaAberto = !painel.hidden;
@@ -1350,7 +1404,7 @@
   let fp = null, salvarTimer = null, pendente = {}, lixeiraAberta = false;
   function abrirFicha(n) {
     fp = pecas.find(p => p.peca === n); if (!fp) return;
-    fp.ficha = fp.ficha || {}; pendente = {};
+    fp.ficha = fp.ficha || {}; pendente = {}; abertos = null; maisAberto = false;
     abrirPainel(`Peça ${pad(n)} de ${pecas.length}`);
     desenharFicha(); carregarHistorico();
   }
@@ -1358,91 +1412,137 @@
     return `<div class="opcoes" data-campo="${campo}">${valores.map(([v, r]) => `<button type="button" data-v="${v}" aria-pressed="${atual === v}">${r}</button>`).join("")}</div>`;
   }
   const feito = (ok) => ok ? `<span class="feito">✓ ok</span>` : "";
+  let abertos = null, maisAberto = false, arrastou = false;
+  const okIc = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>`;
+  const pendIc = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg>`;
+  function ordemFotos(p) {
+    const f = p.ficha || {}, tirar = new Set(f.fotos_tirar || []);
+    const todas = Array.from({ length: p.n_fotos }, (_, i) => i + 1).filter(k => !tirar.has(k));
+    let base = Array.isArray(f.ordem) ? f.ordem.map(Number).filter(k => todas.includes(k)) : [];
+    if (!base.length) { const c = Number(f.capa) || 1; base = todas.includes(c) ? [c] : []; }
+    return [...new Set([...base, ...todas])];
+  }
+  function itensFicha(p) {
+    const f = p.ficha || {}, falta = faltam(p), sg = sugCaixa(p);
+    const at = f.caixa || (!vz(f.caixa_c) ? "outra" : "");
+    const VEN = { unidade: "Unidade", par: "Par", jogo: "Jogo" };
+    const precoTxt = temVar(f) ? f.variacoes.map(v => `${v.nome || "?"}: ${vz(v.preco) ? "sem preço" : "R$ " + v.preco}`).join(" · ")
+      : (f.preco_acao === "manter" && temPreco(p) ? p.preco_site : (!vz(f.preco_novo) ? "R$ " + f.preco_novo : (temPreco(p) ? p.preco_site + " (atual no site)" : "")));
+    const venTxt = [f.vende ? VEN[f.vende] + (f.vende === "jogo" && !vz(f.jogo_qtd) ? ` com ${f.jogo_qtd} peças` : "") : "", vz(f.estoque) ? "" : `${f.estoque} disponível`].filter(Boolean).join(" · ");
+    const embTxt = [vz(f.peso) ? "" : `${f.peso} kg`, at === "outra" ? (vz(f.caixa_c) ? "" : `${f.caixa_c} × ${f.caixa_l} × ${f.caixa_a} cm`) : (at ? "Caixa " + at : "")].filter(Boolean).join(" · ");
+    const texto = f.texto_acao === "corrigir" && f.texto_correcao ? f.texto_correcao : (/^Anúncio ainda não criado/.test(p.texto || "") ? "" : p.texto || "");
+    const its = [
+      { k: "nome", rot: "Nome de venda", ok: !falta.includes("nome"), val: nomeP(p), rapido: f.nome_acao ? "" : "Confirmar" },
+      { k: "preco", rot: temVar(f) ? "Preço e tamanhos" : "Preço", ok: !falta.includes("preço"), val: precoTxt, rapido: !temVar(f) && temPreco(p) && !f.preco_acao && vz(f.preco_novo) ? "Manter" : "" },
+      { k: "vende", rot: "Como vende e estoque", ok: !falta.includes("como vende") && !falta.includes("estoque"), val: venTxt },
+      { k: "emb", rot: "Embalagem para envio", ok: !falta.includes("peso") && !falta.includes("caixa"), val: embTxt || `Sugerida: caixa ${sg}`, vazio: !embTxt, rapido: at ? "" : `Caixa ${sg}` },
+      { k: "texto", rot: "Texto do anúncio", ok: !falta.includes("texto"), val: texto, rapido: falta.includes("texto") && texto ? "Aprovar" : "" }
+    ];
+    if (p.confirmar) its.push({ k: "duvida", rot: "Dúvida da equipe", ok: duvidaOk(p), val: duvidaOk(p) ? (f.obs || "Resolvida") : p.confirmar, vazio: !duvidaOk(p) });
+    return its;
+  }
+  const progresso = (p) => { const its = itensFicha(p); return [its.filter(i => i.ok).length + (p.ficha.fotos_ok ? 1 : 0), its.length + 1]; };
+  const progHTML = (p) => { const [a, t] = progresso(p); return `<span>${a} de ${t} conferidos</span><span class="trilho"><i style="width:${a / t * 100}%"></i></span>`; };
+  function itemHTML(i, body) {
+    const ab = abertos.has(i.k);
+    return `<section class="fx-item${i.ok ? " ok" : ""}${ab ? " aberto" : ""}" data-item="${i.k}">
+      <div class="fx-linha"><button type="button" class="fx-abre" data-abre="${i.k}" aria-expanded="${ab}"><span class="fx-st">${i.ok ? okIc : pendIc}</span><span class="fx-rot">${i.rot}</span><span class="fx-val${!i.val || i.vazio ? " vazio" : ""}">${esc(i.val || "Falta preencher")}</span></button>
+      ${i.rapido && !ab ? `<button type="button" class="fx-rapido" data-rapido="${i.k}">✓ ${esc(i.rapido)}</button>` : `<button type="button" class="fx-editar" data-abre="${i.k}">${ab ? "Fechar" : i.ok ? "Editar" : "Abrir"}</button>`}</div>
+      <div class="fx-corpo-item bloco">${body}</div></section>`;
+  }
   function desenharFicha() {
-    const p = fp, f = p.ficha, n = p.n_fotos, tirar = new Set(f.fotos_tirar || []), capa = Number(f.capa) || 1, falta = faltam(p);
-    const idx = pecas.indexOf(p);
-    corpo.innerHTML = `
-      <div class="ficha-topo"><span class="caps muted">${pad(p.peca)} · ${esc(p.categoria)}</span><h2>${esc(p.nome)}</h2></div>
-      <dl class="atual"><dt>Preço no site</dt><dd>${esc(p.preco_site)}</dd><dt>Estoque no site</dt><dd>${esc(p.estoque_site)}</dd><dt>SKU</dt><dd>${esc(p.sku)}</dd></dl>
-      ${unificada(p) ? `<div class="confirmar-box"><b>UNIFICADA</b>Esta ficha virou a variação de tamanho da ficha ${pad(f.unificada_em)}. Ela não aparece mais nas pendências nem na exportação, e fica guardada até alguém confirmar a exclusão.</div>` : ""}
-      ${p.confirmar && !duvidaOk(p) ? `<div class="confirmar-box"><b>PARA CONFIRMAR</b>${esc(p.confirmar)}</div>` : ""}
-
-      <div class="bloco"><div class="rot"><span>Fotos no site (${n - tirar.size}) · toque para ampliar</span>${feito(f.fotos_ok)}</div>
-        <div class="grade-fotos" id="fx-grade">${Array.from({ length: n }, (_, i) => i + 1).filter(k => !tirar.has(k)).map(k => `<button type="button" data-k="${k}" class="${capa === k ? "capa" : ""}" aria-label="Foto ${k}">${tile(p.peca, n, k)}<span class="n">${k}</span></button>`).join("")}</div>
-        ${tirar.size ? `<details class="lixeira" ${lixeiraAberta ? "open" : ""}><summary>Lixeira · ${tirar.size} foto${tirar.size > 1 ? "s" : ""} fora do site</summary>
-          <p class="faltam" style="margin:8px 0">Toque numa foto para trazer de volta.</p>
-          <div class="grade-fotos" id="fx-lixo">${[...tirar].sort((a, b) => a - b).map(k => `<button type="button" data-r="${k}" aria-label="Recuperar foto ${k}">${tile(p.peca, n, k)}<span class="n">${k}</span><span class="volta">↺ Recuperar</span></button>`).join("")}</div>
-          <div class="opcoes" style="margin-top:10px"><button type="button" id="fx-lixo-tudo">Recuperar todas</button></div></details>` : ""}
-        <p class="faltam" style="margin:0">Capa: foto ${capa}</p>
-        <div class="opcoes"><button type="button" id="fx-fotosok" aria-pressed="${!!f.fotos_ok}">${f.fotos_ok ? "Fotos conferidas" : "Marcar fotos como conferidas"}</button></div></div>
-
-      <div class="bloco"><div class="rot"><span>Nome de venda</span>${feito(f.nome_acao === "manter" || (f.nome_acao === "trocar" && f.nome_novo))}</div>
-        <input class="solto" id="fx-nome" value="${esc(f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome)}" placeholder="Nome como o cliente vê no site">
+    const p = fp, f = p.ficha, n = p.n_fotos, tirar = new Set(f.fotos_tirar || []), ordem = ordemFotos(p), falta = faltam(p);
+    const its = itensFicha(p), admin = PERFIL && PERFIL.papel === "admin";
+    if (!abertos) { const pend = its.find(i => !i.ok); abertos = new Set(pend ? [pend.k] : []); }
+    corpo.classList.add("ficha-larga");
+    const sg = sugCaixa(p), at = f.caixa || (!vz(f.caixa_c) ? "outra" : "");
+    const corpos = {
+      nome: `<input class="solto" id="fx-nome" value="${esc(nomeP(p))}" placeholder="Nome como o cliente vê no site">
         <div class="linha" style="justify-content:space-between;flex-wrap:wrap"><span style="font-size:12px;white-space:normal">${f.nome_acao === "trocar" && f.nome_novo ? "Nome original: " + esc(p.nome) : "Edite o texto acima se quiser mudar o nome."}</span>
-          ${f.nome_acao ? "" : `<button type="button" class="btn" id="fx-nome-ok">Confirmar nome</button>`}</div></div>
-
-      <div class="bloco"><div class="rot"><span>Fornecedor</span></div>
-        <input class="solto" data-campo="fornecedor" value="${esc(f.fornecedor || "")}" placeholder="Fornecedor (ex.: Florarte)">
-        <input class="solto" data-campo="fornecedor_nome" value="${esc(f.fornecedor_nome || "")}" placeholder="Nome do produto no fornecedor">
-        <input class="solto" data-campo="fornecedor_codigo" value="${esc(f.fornecedor_codigo || "")}" placeholder="Código do produto no fornecedor"></div>
-
-      <div class="bloco"><div class="rot"><span>Preço de venda</span>${feito(!falta.includes("preço"))}</div>
-        ${temPreco(p) ? opc("preco_acao", [["manter", "Manter " + p.preco_site], ["novo", "Preço novo"]], f.preco_acao) : ""}
-        <div class="linha" ${temPreco(p) && f.preco_acao !== "novo" ? "hidden" : ""} id="fx-preco"><span>R$</span><input data-campo="preco_novo" inputmode="decimal" value="${esc(f.preco_novo || "")}" placeholder="0,00"></div></div>
-      ${custoHTML(p)}
-
-      <div class="bloco"><div class="rot"><span>Variações de tamanho</span>${temVar(f) ? feito(f.variacoes.every(v => !vz(v.preco))) : ""}</div>
-        <p class="muted" style="margin:0;font-size:12px">Use quando a mesma peça existe em mais de um tamanho. Na loja vira um anúncio só, com seletor de tamanho, e cada tamanho tem preço, medidas, estoque e descrição próprios.${temVar(f) ? " Com variações, vale o preço de cada tamanho." : ""}</p>
-        <div id="fx-var">${(f.variacoes || []).map((v, i) => `<div class="var-item" style="border:1px solid var(--line);padding:10px;display:grid;gap:6px">
+        ${f.nome_acao ? "" : `<button type="button" class="btn" id="fx-nome-ok">Confirmar nome</button>`}</div>`,
+      preco: `${temPreco(p) && !temVar(f) ? opc("preco_acao", [["manter", "Manter " + p.preco_site], ["novo", "Preço novo"]], f.preco_acao) : ""}
+        <div class="linha" ${(temPreco(p) && f.preco_acao !== "novo") || temVar(f) ? "hidden" : ""} id="fx-preco"><span>R$</span><input data-campo="preco_novo" inputmode="decimal" value="${esc(f.preco_novo || "")}" placeholder="0,00"></div>
+        ${custoHTML(p)}
+        <p class="muted" style="margin:4px 0 0;font-size:12.5px"><b style="color:var(--ink);font-weight:500">Tamanhos.</b> Use quando a mesma peça existe em mais de um tamanho. Na loja vira um anúncio só, com seletor de tamanho.${temVar(f) ? " Com tamanhos, vale o preço de cada um." : ""}</p>
+        <div id="fx-var" style="display:grid;gap:8px">${(f.variacoes || []).map((v, i) => `<div class="var-item" style="border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:6px">
           <div class="linha"><input data-vi="${i}" data-vk="nome" value="${esc(v.nome || "")}" placeholder="Tamanho (P, M, G ou 24 cm)"><input data-vi="${i}" data-vk="preco" inputmode="decimal" value="${esc(v.preco || "")}" placeholder="Preço R$"></div>
           <div class="linha"><input data-vi="${i}" data-vk="medidas" value="${esc(v.medidas || "")}" placeholder="Medidas"><input data-vi="${i}" data-vk="estoque" inputmode="numeric" value="${esc(v.estoque ?? "")}" placeholder="Estoque"><input data-vi="${i}" data-vk="sku" value="${esc(v.sku || "")}" placeholder="SKU"></div>
           <textarea data-vi="${i}" data-vk="descricao" style="min-height:60px" placeholder="Descrição deste tamanho">${esc(v.descricao || "")}</textarea>
           <button type="button" class="btn" data-vdel="${i}" style="justify-self:start">Remover este tamanho</button></div>`).join("")}</div>
-        <button type="button" class="btn" id="fx-var-add">+ Adicionar tamanho</button></div>
-
-      <div class="bloco"><div class="rot"><span>Como vende</span>${feito(!falta.includes("como vende"))}</div>
-        ${opc("vende", [["unidade", "Unidade"], ["par", "Par"], ["jogo", "Jogo"]], f.vende)}
-        <div class="linha" ${f.vende === "jogo" ? "" : "hidden"} id="fx-jogo"><span>Jogo com</span><input data-campo="jogo_qtd" inputmode="numeric" value="${esc(f.jogo_qtd || "")}"><span>peças</span></div></div>
-
-      <div class="bloco"><div class="rot"><span>Estoque para a loja online</span>${feito(!falta.includes("estoque"))}</div>
-        <div class="linha"><input data-campo="estoque" inputmode="numeric" value="${esc(f.estoque ?? "")}" placeholder="0"><span>unidades disponíveis</span></div></div>
-
-      <div class="bloco"><div class="rot"><span>Embalagem para envio</span>${feito(!falta.includes("peso") && !falta.includes("caixa"))}</div>
-        <div class="linha"><input data-campo="peso" inputmode="decimal" value="${esc(f.peso || "")}" placeholder="0,0"><span>kg, já embalado</span></div>
-        ${(() => { const sg = sugCaixa(p), at = f.caixa || (!vz(f.caixa_c) ? "outra" : "");
-          return `<div class="cx-sug">Caixa sugerida: <b>${sg} · ${medCx(sg)}</b><small>${esc(baseSug(p))}${CX_NOTA[p.peca] ? ". " + esc(CX_NOTA[p.peca]) : ""}</small>${at ? "" : `<small>Toque na caixa para confirmar.</small>`}</div>
-          <div class="caixas-op" id="fx-caixa">${["P", "M", "G"].map(k => `<button type="button" data-cx="${k}" class="${k === sg ? "sugerida" : ""}" aria-pressed="${at === k}">Caixa ${k}<small>${medCx(k)}</small></button>`).join("")}<button type="button" data-cx="outra" aria-pressed="${at === "outra"}">Outra<small>medida própria</small></button></div>
-          <div class="tres" ${at === "outra" ? "" : "hidden"}><input data-campo="caixa_c" inputmode="decimal" value="${esc(f.caixa_c || "")}" placeholder="C" aria-label="Comprimento"><span>×</span><input data-campo="caixa_l" inputmode="decimal" value="${esc(f.caixa_l || "")}" placeholder="L" aria-label="Largura"><span>×</span><input data-campo="caixa_a" inputmode="decimal" value="${esc(f.caixa_a || "")}" placeholder="A" aria-label="Altura"><span>cm</span></div>
-          <details class="como-embalar" open><summary>Como embalar</summary><ol>${passosEmbalar(p, at === "outra" ? "O" : (CAIXAS[at] ? at : sg)).map(t => `<li>${esc(t)}</li>`).join("")}</ol></details>`; })()}
-      </div>
-
-      <div class="bloco"><div class="rot"><span>Texto do anúncio</span>${feito(!falta.includes("texto"))}</div>
-        <textarea id="fx-texto" style="min-height:140px" placeholder="Texto que aparece no anúncio">${esc(f.texto_acao === "corrigir" && f.texto_correcao ? f.texto_correcao : (/^Anúncio ainda não criado/.test(p.texto || "") ? "" : p.texto || ""))}</textarea>
+        <button type="button" class="btn" id="fx-var-add" style="justify-self:start">+ Adicionar tamanho</button>`,
+      vende: `${opc("vende", [["unidade", "Unidade"], ["par", "Par"], ["jogo", "Jogo"]], f.vende)}
+        <div class="linha" ${f.vende === "jogo" ? "" : "hidden"} id="fx-jogo"><span>Jogo com</span><input data-campo="jogo_qtd" inputmode="numeric" value="${esc(f.jogo_qtd || "")}"><span>peças</span></div>
+        <div class="linha"><input data-campo="estoque" inputmode="numeric" value="${esc(f.estoque ?? "")}" placeholder="0"><span>unidades disponíveis na loja online</span></div>`,
+      emb: `<div class="linha"><input data-campo="peso" inputmode="decimal" value="${esc(f.peso || "")}" placeholder="0,0"><span>kg, já embalado</span></div>
+        <div class="cx-sug">Caixa sugerida: <b>${sg} · ${medCx(sg)}</b><small>${esc(baseSug(p))}${CX_NOTA[p.peca] ? ". " + esc(CX_NOTA[p.peca]) : ""}</small></div>
+        <div class="caixas-op" id="fx-caixa">${["P", "M", "G"].map(k => `<button type="button" data-cx="${k}" class="${k === sg ? "sugerida" : ""}" aria-pressed="${at === k}">Caixa ${k}<small>${medCx(k)}</small></button>`).join("")}<button type="button" data-cx="outra" aria-pressed="${at === "outra"}">Outra<small>medida própria</small></button></div>
+        <div class="tres" ${at === "outra" ? "" : "hidden"}><input data-campo="caixa_c" inputmode="decimal" value="${esc(f.caixa_c || "")}" placeholder="C" aria-label="Comprimento"><span>×</span><input data-campo="caixa_l" inputmode="decimal" value="${esc(f.caixa_l || "")}" placeholder="L" aria-label="Largura"><span>×</span><input data-campo="caixa_a" inputmode="decimal" value="${esc(f.caixa_a || "")}" placeholder="A" aria-label="Altura"><span>cm</span></div>
+        <details class="como-embalar"><summary>Como embalar</summary><ol>${passosEmbalar(p, at === "outra" ? "O" : (CAIXAS[at] ? at : sg)).map(t => `<li>${esc(t)}</li>`).join("")}</ol></details>`,
+      texto: `<textarea id="fx-texto" style="min-height:140px" placeholder="Texto que aparece no anúncio">${esc(f.texto_acao === "corrigir" && f.texto_correcao ? f.texto_correcao : (/^Anúncio ainda não criado/.test(p.texto || "") ? "" : p.texto || ""))}</textarea>
         <div class="linha" style="justify-content:space-between;flex-wrap:wrap"><span style="font-size:12px;white-space:normal">${f.texto_acao === "corrigir" && f.texto_correcao ? "Texto editado. O texto original continua guardado no cadastro." : "Edite o texto acima se quiser mudar."}</span>
-          ${f.texto_acao === "aprovado" || (f.texto_acao === "corrigir" && f.texto_correcao) ? "" : `<button type="button" class="btn" id="fx-texto-ok">Aprovar texto</button>`}</div></div>
-
-      <div class="bloco"><div class="rot"><span>NCM e origem · preenchido pelo contador</span></div>
-        <input class="solto" data-campo="ncm" value="${esc(f.ncm || "")}" placeholder="Ex.: 7013.99.00 · nacional"></div>
-
-      <div class="bloco"><div class="rot"><span>${!duvidaOk(p) ? "Resposta à dúvida e observações" : "Observações"}</span>${!duvidaOk(p) ? feito(false) : ""}</div>
-        <textarea data-campo="obs" placeholder="${!duvidaOk(p) ? "Responda a dúvida em amarelo aqui" : "Algo mais sobre esta peça"}">${esc(f.obs || "")}</textarea></div>
-
-      <div class="status ${p.status === "na_loja" ? "ok" : ""}" id="fx-status">${fichaStatusHTML(p, falta)}</div>
-      <div class="duas"><button type="button" class="btn" id="fx-ant" ${idx <= 0 ? "disabled" : ""}>‹ Anterior</button><button type="button" class="btn" id="fx-prox" ${idx >= pecas.length - 1 ? "disabled" : ""}>Próxima ›</button></div>
-      ${PERFIL && PERFIL.papel === "admin" ? `<button type="button" class="btn largo" id="fx-excluir" style="color:var(--danger);border-color:var(--danger)">Excluir produto</button>` : ""}
-      <div class="hist" id="fx-hist"></div>
-      <div class="salvo" id="fx-salvo" style="opacity:0">Salvo</div>`;
+        ${f.texto_acao === "aprovado" || (f.texto_acao === "corrigir" && f.texto_correcao) ? "" : `<button type="button" class="btn" id="fx-texto-ok">Aprovar texto</button>`}</div>`,
+      duvida: `<div class="confirmar-box"><b>Para confirmar</b>${esc(p.confirmar || "")}</div>
+        <textarea data-campo="obs" placeholder="Responda a dúvida aqui">${esc(f.obs || "")}</textarea>`
+    };
+    corpo.innerHTML = `
+      <div class="fx-cab"><div class="fx-cab-t"><span class="caps muted">${pad(p.peca)} · ${esc(p.categoria)}${p.sku && !/sem/i.test(p.sku) ? " · SKU " + esc(p.sku) : ""}</span><h2>${esc(nomeP(p))}</h2></div>
+        <span class="selo ${p.status}">${ST[p.status]}</span><span class="fx-prog" id="fx-prog">${progHTML(p)}</span><span class="salvo-cab" id="fx-salvo" style="opacity:0">Salvo</span></div>
+      ${unificada(p) ? `<div class="confirmar-box"><b>Unificada</b>Esta ficha virou a variação de tamanho da ficha ${pad(f.unificada_em)}. Ela não aparece mais nas pendências nem na exportação, e fica guardada até alguém confirmar a exclusão.</div>` : ""}
+      <div class="fx-grid">
+        <div class="bloco fx-fotos"><div class="rot"><span>Fotos no site (${ordem.length})</span>${feito(f.fotos_ok)}</div>
+          ${ordem.length ? `<button type="button" class="fx-capa" data-k="${ordem[0]}" aria-label="Ampliar a capa">${tile(p.peca, n, ordem[0])}</button>` : ""}
+          <p class="dica-fotos">Arraste as fotos para mudar a ordem. A primeira é a capa. Toque numa foto para ampliar.</p>
+          <div class="grade-fotos" id="fx-grade">${ordem.map((k, i) => `<button type="button" data-k="${k}" class="${i === 0 ? "capa" : ""}" aria-label="Foto ${i + 1}${i === 0 ? ", capa" : ""}">${tile(p.peca, n, k)}<span class="n">${i + 1}</span></button>`).join("")}</div>
+          ${tirar.size ? `<details class="lixeira" ${lixeiraAberta ? "open" : ""}><summary>Lixeira · ${tirar.size} foto${tirar.size > 1 ? "s" : ""} fora do site</summary>
+            <p class="faltam" style="margin:8px 0">Toque numa foto para trazer de volta. Ela volta no fim da ordem.</p>
+            <div class="grade-fotos" id="fx-lixo">${[...tirar].sort((a, c) => a - c).map(k => `<button type="button" data-r="${k}" aria-label="Recuperar foto">${tile(p.peca, n, k)}<span class="volta">↺ Recuperar</span></button>`).join("")}</div>
+            <div class="opcoes" style="margin-top:10px"><button type="button" id="fx-lixo-tudo">Recuperar todas</button></div></details>` : ""}
+          <div class="opcoes"><button type="button" id="fx-fotosok" aria-pressed="${!!f.fotos_ok}">${f.fotos_ok ? "✓ Fotos conferidas" : "Marcar fotos como conferidas"}</button></div></div>
+        <div class="fx-itens">
+          ${its.map(i => itemHTML(i, corpos[i.k])).join("")}
+          <details class="fx-mais" id="fx-mais" ${maisAberto ? "open" : ""}><summary>Mais detalhes <span>fornecedor, NCM${p.confirmar ? "" : ", observações"}, histórico${admin ? ", excluir" : ""}</span></summary>
+            <div class="fx-mais-corpo">
+              <dl class="atual"><dt>Nome original</dt><dd>${esc(p.nome)}</dd><dt>Preço no site</dt><dd>${esc(p.preco_site)}</dd><dt>Estoque no site</dt><dd>${esc(p.estoque_site)}</dd><dt>SKU</dt><dd>${esc(p.sku)}</dd></dl>
+              <div class="bloco"><div class="rot"><span>Fornecedor</span></div>
+                <input class="solto" data-campo="fornecedor" value="${esc(f.fornecedor || "")}" placeholder="Fornecedor (ex.: Florarte)">
+                <input class="solto" data-campo="fornecedor_nome" value="${esc(f.fornecedor_nome || "")}" placeholder="Nome do produto no fornecedor">
+                <input class="solto" data-campo="fornecedor_codigo" value="${esc(f.fornecedor_codigo || "")}" placeholder="Código do produto no fornecedor"></div>
+              <div class="bloco"><div class="rot"><span>NCM e origem · preenchido pelo contador</span></div>
+                <input class="solto" data-campo="ncm" value="${esc(f.ncm || "")}" placeholder="Ex.: 7013.99.00 · nacional"></div>
+              ${p.confirmar ? "" : `<div class="bloco"><div class="rot"><span>Observações</span></div><textarea data-campo="obs" placeholder="Algo mais sobre esta peça">${esc(f.obs || "")}</textarea></div>`}
+              <div class="bloco"><div class="rot"><span>Histórico</span></div><div class="hist" id="fx-hist"></div></div>
+              ${admin ? `<button type="button" class="btn largo" id="fx-excluir" style="color:var(--danger);border-color:var(--danger)">Excluir produto</button>` : ""}
+            </div></details>
+        </div>
+      </div>
+      <div class="fx-rodape" id="fx-status">${fichaStatusHTML(p, falta)}</div>`;
     ligarFicha();
   }
   function fichaStatusHTML(p, falta) {
-    const ult = p.atualizado_em ? `<br><span class="muted" style="font-size:12px">Última alteração: ${quem(p.atualizado_por)} · ${quando(p.atualizado_em)}</span>` : "";
-    if (p.status === "na_loja") return `<b>Atualizada na loja.</b> As alterações desta ficha já estão no site.${ult}
-      <div style="margin-top:10px"><button type="button" class="btn largo" data-st="revisada">Voltar para revisada</button></div>`;
-    if (p.status === "revisada") return `<b>Ficha revisada.</b> Falta atualizar a peça na loja.${ult}
-      <div class="duas" style="margin-top:10px"><button type="button" class="btn" data-st="andamento">Reabrir</button><button type="button" class="btn cheio" data-st="na_loja">Marcar como na loja</button></div>`;
-    return `${falta.length ? `<span class="faltam">Falta: <b>${falta.join(", ")}</b></span>` : "<b>Tudo preenchido.</b>"}${ult}
-      <div style="margin-top:10px"><button type="button" class="btn cheio largo" data-st="revisada" ${falta.length ? "disabled" : ""}>Concluir ficha</button></div>`;
+    const idx = pecas.indexOf(p);
+    let info, meio;
+    if (p.status === "na_loja") { info = "<b>Na loja.</b> As alterações desta ficha já estão no site."; meio = `<button type="button" class="btn" data-st="revisada">Voltar para revisada</button>`; }
+    else if (p.status === "revisada") { info = "<b>Revisada.</b> Falta atualizar a peça na loja."; meio = `<button type="button" class="btn" data-st="andamento">Reabrir</button><button type="button" class="btn cheio" data-st="na_loja">Marcar como na loja</button>`; }
+    else { info = falta.length ? `Falta: <b>${falta.join(", ")}</b>. Tudo é salvo na hora.` : "<b>Tudo conferido.</b> Pode aprovar."; meio = `<button type="button" class="btn cheio" id="fx-aprovar" ${falta.length ? "disabled" : ""}>${idx < pecas.length - 1 ? "Aprovar e ir para a próxima" : "Aprovar peça"}</button>`; }
+    return `<span class="fx-info">${info}</span><div class="fx-botoes"><button type="button" class="btn fx-seta" id="fx-ant" ${idx <= 0 ? "disabled" : ""} aria-label="Peça anterior">‹</button>${meio}<button type="button" class="btn fx-seta" id="fx-prox" ${idx >= pecas.length - 1 ? "disabled" : ""} aria-label="Próxima peça">›</button></div>`;
   }
+  function ligarRodape() {
+    $("fx-status").querySelectorAll("[data-st]").forEach(b => b.onclick = () => mudarStatus(b.dataset.st));
+    $("fx-ant").onclick = () => irPara(-1); $("fx-prox").onclick = () => irPara(1);
+    if ($("fx-aprovar")) $("fx-aprovar").onclick = async () => { if (faltam(fp).length) return; const ok = await mudarStatus("revisada"); if (ok !== false && pecas.indexOf(fp) < pecas.length - 1) irPara(1); };
+  }
+  function atualizarRodape() {
+    const s = $("fx-status"); if (!s || !fp) return;
+    s.innerHTML = fichaStatusHTML(fp, faltam(fp)); ligarRodape();
+    itensFicha(fp).forEach(i => { const el = corpo.querySelector(`.fx-item[data-item="${i.k}"]`); if (!el) return;
+      el.classList.toggle("ok", i.ok); el.querySelector(".fx-st").innerHTML = i.ok ? okIc : pendIc;
+      const v = el.querySelector(".fx-val"); v.textContent = i.val || "Falta preencher"; v.classList.toggle("vazio", !i.val || !!i.vazio); });
+    const pg = $("fx-prog"); if (pg) pg.innerHTML = progHTML(fp);
+  }
+  const nomePatch = () => { const v = $("fx-nome").value.trim(); return v && v !== fp.nome ? { nome_acao: "trocar", nome_novo: v } : { nome_acao: "manter", nome_novo: "" }; };
+  const textoPatch = () => { const v = $("fx-texto").value.trim(); return v && v !== (fp.texto || "").trim() ? { texto_acao: "corrigir", texto_correcao: v } : { texto_acao: v ? "aprovado" : "", texto_correcao: "" }; };
+  function redesenhar() { const y = painel.scrollTop; desenharFicha(); painel.scrollTop = y; carregarHistoricoCache(); }
+  function abrirProxPendente() { const pend = itensFicha(fp).find(i => !i.ok); abertos = new Set(pend ? [pend.k] : []); redesenhar(); }
   function ligarFicha() {
     corpo.querySelectorAll(".opcoes[data-campo]").forEach(g => g.addEventListener("click", e => {
       const b = e.target.closest("button[data-v]"); if (!b) return;
@@ -1458,23 +1558,33 @@
     fv.addEventListener("click", (e) => { const b = e.target.closest("[data-vdel]"); if (!b) return; const vs = (fp.ficha.variacoes || []).map(v => ({ ...v })); const v = vs[+b.dataset.vdel];
       if (!confirm(`Remover o tamanho ${v.nome || ""}?`)) return; vs.splice(+b.dataset.vdel, 1); mudar({ variacoes: vs }, true); });
     $("fx-var-add").onclick = () => { const vs = (fp.ficha.variacoes || []).map(v => ({ ...v })); vs.push({ nome: "", preco: "", medidas: "", estoque: "1", sku: "", descricao: "" }); mudar({ variacoes: vs }, true); };
-    const nomePatch = () => { const v = $("fx-nome").value.trim(); return v && v !== fp.nome ? { nome_acao: "trocar", nome_novo: v } : { nome_acao: "manter", nome_novo: "" }; };
     $("fx-nome").addEventListener("input", () => mudar(nomePatch(), false));
     if ($("fx-nome-ok")) $("fx-nome-ok").onclick = () => mudar(nomePatch(), true);
-    const textoPatch = () => { const v = $("fx-texto").value.trim(); return v && v !== (fp.texto || "").trim() ? { texto_acao: "corrigir", texto_correcao: v } : { texto_acao: v ? "aprovado" : "", texto_correcao: "" }; };
     $("fx-texto").addEventListener("input", () => mudar(textoPatch(), false));
     if ($("fx-texto-ok")) $("fx-texto-ok").onclick = () => { const pt = textoPatch(); if (!pt.texto_acao) return; mudar(pt, true); };
     $("fx-caixa").onclick = (e) => { const b = e.target.closest("button[data-cx]"); if (!b) return; const k = b.dataset.cx;
       mudar(CAIXAS[k] ? { caixa: k, caixa_c: String(CAIXAS[k].c), caixa_l: String(CAIXAS[k].l), caixa_a: String(CAIXAS[k].a) } : { caixa: "outra" }, true); };
     corpo.querySelectorAll("[data-usar]").forEach(b => b.onclick = () => mudar(temPreco(fp) ? { preco_acao: "novo", preco_novo: b.dataset.usar } : { preco_novo: b.dataset.usar }, true));
-    $("fx-grade").onclick = (e) => { const b = e.target.closest("button[data-k]"); if (b) abrirVisor(Number(b.dataset.k)); };
+    $("fx-grade").onclick = (e) => { if (arrastou) return; const b = e.target.closest("button[data-k]"); if (b) abrirVisor(Number(b.dataset.k)); };
+    corpo.querySelectorAll(".fx-capa").forEach(b => b.onclick = () => abrirVisor(Number(b.dataset.k)));
+    if (window.Sortable) Sortable.create($("fx-grade"), { animation: 160, delay: 160, delayOnTouchOnly: true, ghostClass: "arrastando", chosenClass: "escolhida",
+      onStart: () => { arrastou = true; },
+      onEnd: () => { setTimeout(() => { arrastou = false; }, 60); const nova = [...$("fx-grade").querySelectorAll("button[data-k]")].map(b => Number(b.dataset.k));
+        if (nova.join() !== ordemFotos(fp).join()) mudar({ ordem: nova, capa: nova[0] }, true); } });
+    corpo.querySelectorAll("[data-abre]").forEach(b => b.onclick = () => { const k = b.dataset.abre; abertos.has(k) ? abertos.delete(k) : abertos.add(k); redesenhar(); });
+    corpo.querySelectorAll("[data-rapido]").forEach(b => b.onclick = () => { const k = b.dataset.rapido; let pt = null;
+      if (k === "nome") pt = nomePatch();
+      else if (k === "preco") pt = { preco_acao: "manter" };
+      else if (k === "emb") { const sg = sugCaixa(fp); pt = { caixa: sg, caixa_c: String(CAIXAS[sg].c), caixa_l: String(CAIXAS[sg].l), caixa_a: String(CAIXAS[sg].a) }; }
+      else if (k === "texto") { pt = textoPatch(); if (!pt.texto_acao) return; }
+      if (!pt) return; mudar(pt, false); abrirProxPendente(); });
+    const mais = $("fx-mais"); if (mais) mais.addEventListener("toggle", () => { maisAberto = mais.open; });
     const lx = corpo.querySelector(".lixeira"); if (lx) lx.addEventListener("toggle", () => { lixeiraAberta = lx.open; });
     if ($("fx-lixo")) $("fx-lixo").onclick = (e) => { const b = e.target.closest("button[data-r]"); if (!b) return;
       const s = new Set(fp.ficha.fotos_tirar || []); s.delete(Number(b.dataset.r)); mudar({ fotos_tirar: [...s].sort((a, c) => a - c) }, true); };
     if ($("fx-lixo-tudo")) $("fx-lixo-tudo").onclick = () => mudar({ fotos_tirar: [] }, true);
-    corpo.querySelectorAll("[data-st]").forEach(b => b.onclick = () => mudarStatus(b.dataset.st));
+    ligarRodape();
     if ($("fx-excluir")) $("fx-excluir").onclick = excluirProduto;
-    $("fx-ant").onclick = () => irPara(-1); $("fx-prox").onclick = () => irPara(1);
   }
   async function excluirProduto() {
     const alvo = fp; if (!alvo) return;
@@ -1496,7 +1606,7 @@
     Object.assign(fp.ficha, patch); Object.assign(pendente, patch);
     if (fp.status === "pendente") fp.status = "andamento";
     if (redesenhar) { const y = painel.scrollTop; desenharFicha(); painel.scrollTop = y; carregarHistoricoCache(); }
-    else { const s = $("fx-status"); if (s && fp.status !== "revisada" && fp.status !== "na_loja") s.innerHTML = fichaStatusHTML(fp, faltam(fp)), s.querySelectorAll("[data-st]").forEach(b => b.onclick = () => mudarStatus(b.dataset.st)); }
+    else atualizarRodape();
     clearTimeout(salvarTimer); salvarTimer = setTimeout(salvarAgora, redesenhar ? 200 : 900);
     renderCatalogo(); renderVisao();
   }
@@ -1518,6 +1628,7 @@
     if (st === "revisada" && fp.status !== "na_loja" && faltam(fp).length) return;
     fp.status = st; const ok = await salvarAgora(st);
     if (ok) { const y = painel.scrollTop; desenharFicha(); painel.scrollTop = y; carregarHistorico(); }
+    return ok;
   }
   let histCache = [];
   async function carregarHistorico() {
@@ -1525,7 +1636,7 @@
     const { data } = await sb.from("catalogo_historico").select("mudanca,status,por,em").eq("peca", alvo.peca).order("em", { ascending: false }).limit(8);
     if (fp !== alvo) return; histCache = data || []; carregarHistoricoCache();
   }
-  const NOMES = { fotos_ok: "fotos", fotos_tirar: "fotos", capa: "capa", nome_acao: "nome", nome_novo: "nome", fornecedor: "fornecedor", fornecedor_nome: "fornecedor", fornecedor_codigo: "fornecedor", variacoes: "variações", unificada_em: "unificação", preco_acao: "preço", preco_novo: "preço", vende: "como vende", jogo_qtd: "como vende", estoque: "estoque", peso: "peso", caixa: "caixa", caixa_c: "caixa", caixa_l: "caixa", caixa_a: "caixa", texto_acao: "texto", texto_correcao: "texto", ncm: "NCM", obs: "observações" };
+  const NOMES = { fotos_ok: "fotos", fotos_tirar: "fotos", capa: "capa", ordem: "ordem das fotos", nome_acao: "nome", nome_novo: "nome", fornecedor: "fornecedor", fornecedor_nome: "fornecedor", fornecedor_codigo: "fornecedor", variacoes: "variações", unificada_em: "unificação", preco_acao: "preço", preco_novo: "preço", vende: "como vende", jogo_qtd: "como vende", estoque: "estoque", peso: "peso", caixa: "caixa", caixa_c: "caixa", caixa_l: "caixa", caixa_a: "caixa", texto_acao: "texto", texto_correcao: "texto", ncm: "NCM", obs: "observações" };
   function carregarHistoricoCache() {
     const h = $("fx-hist"); if (!h) return;
     h.innerHTML = histCache.length ? `<span class="caps">Histórico</span>` + histCache.map(x => {
@@ -1539,7 +1650,7 @@
   const visor = $("visor");
   function abrirVisor(k) { vk = k; if (visor.hidden) history.pushState({ area: areaAtual, painel: true, visor: true }, "", location.href); visor.hidden = false; desenharVisor(); }
   function desenharVisor() {
-    const n = fp.n_fotos, tirar = new Set(fp.ficha.fotos_tirar || []), capa = Number(fp.ficha.capa) || 1;
+    const n = fp.n_fotos, tirar = new Set(fp.ficha.fotos_tirar || []), capa = ordemFotos(fp)[0];
     const img = $("visor-img"); img.outerHTML = tile(fp.peca, n, vk).replace('class="ftile"', 'class="ftile" id="visor-img"');
     $("visor-cont").textContent = `FOTO ${vk} DE ${n}${capa === vk ? " · CAPA" : ""}`;
     const t = $("visor-tirar"); t.setAttribute("aria-pressed", tirar.has(vk)); t.textContent = tirar.has(vk) ? "Manter esta foto" : "Tirar esta foto";
@@ -1553,12 +1664,13 @@
   $("visor-tirar").onclick = () => {
     const s = new Set(fp.ficha.fotos_tirar || []); s.has(vk) ? s.delete(vk) : s.add(vk);
     const patch = { fotos_tirar: [...s].sort((a, b) => a - b) };
-    if (s.has(vk) && (Number(fp.ficha.capa) || 1) === vk) { const livre = Array.from({ length: fp.n_fotos }, (_, i) => i + 1).find(k => !s.has(k)); patch.capa = livre || null; }
+    const ord = ordemFotos(Object.assign({}, fp, { ficha: Object.assign({}, fp.ficha, patch) })); patch.ordem = ord; patch.capa = ord[0] || null;
     mudarSemRedesenho(patch); desenharVisor();
   };
   $("visor-capa").onclick = () => {
     const s = new Set(fp.ficha.fotos_tirar || []); s.delete(vk);
-    mudarSemRedesenho({ capa: vk, fotos_tirar: [...s].sort((a, b) => a - b) }); desenharVisor();
+    const ord = ordemFotos(Object.assign({}, fp, { ficha: Object.assign({}, fp.ficha, { fotos_tirar: [...s] }) })).filter(k => k !== vk); ord.unshift(vk);
+    mudarSemRedesenho({ capa: vk, ordem: ord, fotos_tirar: [...s].sort((a, b) => a - b) }); desenharVisor();
   };
   function mudarSemRedesenho(patch) {
     Object.assign(fp.ficha, patch); Object.assign(pendente, patch);
@@ -1577,12 +1689,12 @@
   // ---------- Exportar planilha do catálogo ----------
   $("c-exportar").addEventListener("click", () => {
     const VEN = { unidade: "Unidade", par: "Par", jogo: "Jogo" };
-    const cab = ["Custo (nota)", "Preço markup ×3", "Peça", "Categoria", "Nome original", "Nome de venda", "Fornecedor", "Nome no fornecedor", "Código do fornecedor", "SKU", "Preço no site", "Preço novo", "Como vende", "Peças no jogo", "Estoque online", "Peso kg", "Comprimento cm", "Largura cm", "Altura cm", "Fotos a tirar", "Capa", "Texto", "Correção do texto", "NCM e origem", "Dúvida", "Resposta e observações", "Situação", "Atualizado por", "Atualizado em", "Variação", "Preço da variação", "Medidas da variação", "Estoque da variação", "SKU da variação", "Descrição da variação"];
+    const cab = ["Custo (nota)", "Preço markup ×3", "Peça", "Categoria", "Nome original", "Nome de venda", "Fornecedor", "Nome no fornecedor", "Código do fornecedor", "SKU", "Preço no site", "Preço novo", "Como vende", "Peças no jogo", "Estoque online", "Peso kg", "Comprimento cm", "Largura cm", "Altura cm", "Fotos a tirar", "Capa", "Ordem das fotos", "Texto", "Correção do texto", "NCM e origem", "Dúvida", "Resposta e observações", "Situação", "Atualizado por", "Atualizado em", "Variação", "Preço da variação", "Medidas da variação", "Estoque da variação", "SKU da variação", "Descrição da variação"];
     const cel = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const linhas = pecas.filter(p => !unificada(p)).flatMap(p => { const f = p.ficha || {};
       const ci = (pode("custos") && p.custo && p.custo.itens) || [];
       const base = [ci.map(i => i.rotulo + ": R$ " + brl(i.custo)).join(" | "), ci.map(i => i.rotulo + ": R$ " + brl(i.preco3)).join(" | "), pad(p.peca), p.categoria, p.nome, f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome, f.fornecedor, f.fornecedor_nome, f.fornecedor_codigo, p.sku, p.preco_site, f.preco_acao === "manter" ? "" : f.preco_novo, VEN[f.vende] || "", f.jogo_qtd, f.estoque, f.peso, f.caixa_c, f.caixa_l, f.caixa_a,
-        (f.fotos_tirar || []).join(", "), f.capa || 1, f.texto_acao === "corrigir" ? "Corrigir" : f.texto_acao === "aprovado" ? "Aprovado" : "", f.texto_correcao, f.ncm, p.confirmar, f.obs, ST[p.status], quem(p.atualizado_por), quando(p.atualizado_em)];
+        (f.fotos_tirar || []).join(", "), f.capa || 1, ordemFotos(p).join(", "), f.texto_acao === "corrigir" ? "Corrigir" : f.texto_acao === "aprovado" ? "Aprovado" : "", f.texto_correcao, f.ncm, p.confirmar, f.obs, ST[p.status], quem(p.atualizado_por), quando(p.atualizado_em)];
       return (temVar(f) ? f.variacoes : [null]).map(v => [...base, ...(v ? [v.nome, v.preco, v.medidas, v.estoque, v.sku, v.descricao] : ["", "", "", "", "", ""])].map(cel).join(";")); });
     const csv = "﻿" + [cab.map(cel).join(";"), ...linhas].join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
