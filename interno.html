@@ -199,6 +199,18 @@
   .marca { display: flex; align-items: center; gap: 10px; }
   .marca b { display: block; font-size: 12px; font-weight: 500; letter-spacing: .3em; }
   .marca small { display: block; font-size: 9px; letter-spacing: .26em; text-transform: uppercase; color: var(--muted); }
+  .u-card { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 12px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 14px 0; cursor: pointer; color: var(--ink); }
+  .u-card h3 { margin: 0; font-size: 15px; font-weight: 500; }
+  .u-card p { margin: 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .u-card .chips-u { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+  .u-card .chips-u span, .u-tag { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--line); padding: 3px 7px; color: var(--muted); }
+  .u-tag.admin { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+  .u-tag.off { color: var(--danger); border-color: var(--danger); }
+  .acessos-op { display: grid; gap: 6px; }
+  .acessos-op label { display: flex; align-items: center; gap: 10px; font-size: 14px; border: 1px solid var(--line); padding: 10px 12px; cursor: pointer; }
+  .acessos-op input { width: 18px; height: 18px; }
+  .acessos-op small { color: var(--muted); font-size: 12px; }
+  .topo-acoes { display: flex; gap: 8px; }
   .sair { background: none; border: 1px solid var(--line); min-height: 40px; padding: 0 12px; cursor: pointer; }
 
   .resumo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 16px; }
@@ -359,7 +371,7 @@
 <div id="tela-app" hidden>
   <header class="topo"><div class="wrap topo-in">
     <div class="marca"><span class="logo"><svg viewBox="108 162 500 519" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M402.7,660.8C401.7,660.0 400.5,657.0 399.9,653.5C399.3,650.2 397.9,645.0 396.8,642.0C395.8,639.0 394.0,631.4 392.9,625.1C391.8,618.8 389.7,609.5 388.1,604.5C386.5,599.6 384.6,591.7 384.0,587.0C383.3,582.3 381.9,576.3 380.8,573.6C379.8,570.9 377.8,563.4 376.4,557.1C375.1,550.7 373.3,543.8 372.5,541.7C371.7,539.6 369.7,532.6 368.0,526.0C366.4,519.4 364.4,512.8 363.7,511.3C362.9,509.8 361.7,505.8 361.0,502.5C360.3,499.2 358.5,493.0 356.9,488.8C355.2,484.6 353.0,477.9 351.9,474.0C350.8,470.0 349.1,465.1 348.0,463.0C347.0,461.0 345.6,457.1 344.9,454.4C343.8,450.0 341.0,442.5 334.1,426.0C332.8,423.0 330.2,416.7 328.3,412.1C326.4,407.5 324.2,402.8 323.5,401.6C322.7,400.4 321.2,396.9 320.1,393.8C319.1,390.8 317.0,386.5 315.6,384.4C314.2,382.2 312.4,378.6 311.6,376.2C310.7,373.8 309.2,370.7 308.1,369.2C307.1,367.7 304.8,363.8 303.1,360.5C301.4,357.2 298.4,352.0 296.5,349.0C294.6,346.0 291.2,340.6 289.0,337.0C283.1,327.3 278.2,320.2 271.5,311.5C268.2,307.2 264.8,302.7 263.9,301.4C259.0,294.1 244.2,277.5 231.7,265.4C217.8,251.8 191.0,230.6 181.2,225.2C178.6,223.9 174.2,221.3 171.5,219.5C161.1,212.8 139.2,201.5 134.5,200.4C128.1,199.0 126.1,194.1 130.2,190.3C133.6,187.2 152.3,182.9 165.5,182.3C178.9,181.6 196.5,183.4 204.0,186.2C207.0,187.3 213.1,189.4 217.5,191.0C227.2,194.3 239.1,201.3 256.5,213.8C268.5,222.5 299.4,251.6 305.2,259.7C306.5,261.5 311.1,267.3 315.5,272.6C324.2,283.2 328.7,289.4 340.5,306.7C344.7,312.9 348.6,318.2 349.1,318.6C349.6,318.9 351.4,321.7 353.1,324.8C354.8,327.9 358.2,334.1 360.7,338.5C363.2,342.9 366.8,349.4 368.7,353.0C370.7,356.6 373.8,362.4 375.8,366.0C377.7,369.6 381.0,375.6 383.0,379.5C385.0,383.4 387.4,387.9 388.3,389.5C393.2,398.8 405.4,424.9 407.1,429.7C408.1,432.8 409.8,436.2 410.7,437.2C412.9,439.7 415.9,439.5 416.9,436.7C417.5,435.1 419.4,225.2 419.0,203.8C419.0,199.9 423.4,198.6 437.8,198.4C450.7,198.3 451.5,198.4 453.6,200.5L455.9,202.8L455.5,229.7C455.3,244.4 455.1,308.0 454.9,370.9L454.7,485.4L457.0,487.2C459.1,488.9 462.2,489.0 503.1,489.0C545.7,489.0 547.1,488.9 549.0,487.0C550.1,485.9 551.0,484.0 551.0,482.8C551.0,481.5 551.0,418.1 551.0,341.9C551.0,203.7 551.0,203.3 553.0,200.7L555.1,198.1L569.5,198.3C583.1,198.5 584.0,198.7 586.4,200.9L588.9,203.3L588.3,263.9C587.7,336.7 587.6,348.9 586.5,513.0C586.1,583.7 585.3,642.5 584.9,643.8C583.9,646.4 580.8,647.9 568.9,651.4C558.4,654.5 555.9,654.6 553.4,651.9C551.6,649.9 551.5,647.2 551.3,590.6C551.2,558.1 550.8,530.5 550.5,529.3C550.2,528.1 549.0,526.6 547.9,526.0C546.5,525.2 531.9,524.7 503.8,524.5C459.2,524.1 457.4,524.2 455.5,528.7C455.1,529.7 454.9,555.1 454.9,585.2C455.0,615.3 454.8,641.5 454.4,643.5C453.4,649.1 449.4,652.6 442.5,654.0C439.2,654.6 431.1,656.5 424.5,658.2C409.7,662.0 405.0,662.5 402.7,660.8Z"/></svg></span><span><b>VIVÁ HOME</b><small>Área interna</small></span></div>
-    <button class="sair caps" id="btn-sair" type="button">Sair</button>
+    <div class="topo-acoes"><button class="sair caps" id="btn-senha" type="button">Senha</button><button class="sair caps" id="btn-sair" type="button">Sair</button></div>
   </div></header>
   <nav class="nav-interna" aria-label="Navegação da área interna"><div class="wrap" id="nav-interna">
     <button type="button" data-area="visao" aria-current="page">Visão geral</button>
@@ -368,6 +380,7 @@
     <button type="button" data-area="estoque">Estoque</button>
     <button type="button" data-area="envio">Envio</button>
     <button type="button" data-area="regras">Regras</button>
+    <button type="button" data-area="usuarios" hidden>Usuários</button>
   </div></nav>
   <main class="wrap" style="padding-block: 0 48px">
     <section id="area-visao" aria-labelledby="titulo-visao">
@@ -427,6 +440,13 @@
       <div class="area-intro"><span class="caps muted">Vivá Objetos · Loja online</span><h1 id="titulo-regras">Regras da loja</h1><p>Decisões já tomadas, guardadas para montar as páginas de envio, retirada, trocas e devoluções do site. O texto de cada regra pode ser ajustado aqui e é salvo na hora.</p></div>
       <div id="regras"></div>
     </section>
+    <section id="area-usuarios" hidden aria-labelledby="titulo-usuarios">
+      <div class="area-intro"><span class="caps muted">Área interna · administração</span><h1 id="titulo-usuarios">Usuários e acessos</h1><p>Crie acessos, defina senhas e escolha quais áreas cada pessoa pode abrir. As regras valem também no banco de dados, não só nesta tela.</p></div>
+      <div class="pilha"><button type="button" class="btn cheio largo grande" id="u-novo">+ Novo usuário</button></div>
+      <div id="u-avisos"></div>
+      <div id="u-lista"><div class="vazio"><span class="girando"></span></div></div>
+    </section>
+    <section id="area-sem-acesso" hidden><div class="area-intro"><span class="caps muted">Área interna</span><h1>Acesso ainda não liberado</h1><p>Seu usuário existe, mas nenhuma área foi liberada para ele. Peça ao administrador para liberar o acesso.</p></div></section>
     <section id="area-estoque" hidden aria-labelledby="titulo-estoque"><div class="area-intro"><span class="caps muted">Área interna</span><h1 id="titulo-estoque">Estoque</h1><p>Consulte e catalogue as peças do showroom.</p></div>
     <div class="pilha">
       <button type="button" class="btn cheio largo grande" id="btn-novo">+ Catalogar peça</button>
@@ -474,10 +494,15 @@
   const sb = configurado && window.supabase ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
 
   let itens = [], filtro = "Todos", termo = "", carregou = false, urls = {};
-  const areas = ["visao", "leads", "catalogo", "estoque", "envio", "regras"];
+  const areas = ["visao", "leads", "catalogo", "estoque", "envio", "regras", "usuarios"];
+  let PERFIL = null;
+  const pode = (a) => !!PERFIL && PERFIL.ativo && (PERFIL.papel === "admin" || (PERFIL.acessos || []).includes(a));
+  const podeArea = (a) => a === "usuarios" ? !!PERFIL && PERFIL.papel === "admin" && PERFIL.ativo : pode(a);
   function mostrarArea(area) {
-    if (!areas.includes(area)) return;
+    if (!areas.includes(area) || !podeArea(area)) return;
+    $("area-sem-acesso").hidden = true;
     areas.forEach(a => { $("area-" + a).hidden = a !== area; });
+    if (area === "usuarios") carregarUsuarios();
     $("nav-interna").querySelectorAll("button[data-area]").forEach(b => {
       if (b.dataset.area === area) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
@@ -522,7 +547,21 @@
   });
   $("btn-sair").addEventListener("click", async () => { if (sb) await sb.auth.signOut(); itens = []; mostrarLogin(); });
   function mostrarLogin() { $("tela-app").hidden = true; $("tela-login").hidden = false; fecharPainel(); }
-  function mostrarApp() { $("tela-login").hidden = true; $("tela-app").hidden = false; carregar(); carregarCatalogo(); carregarLeads(); }
+  async function mostrarApp() {
+    $("tela-login").hidden = true; $("tela-app").hidden = false;
+    const { data: { session } } = await sb.auth.getSession();
+    const uid = session && session.user ? session.user.id : null;
+    const { data } = uid ? await sb.from("perfis").select("*").eq("user_id", uid).maybeSingle() : { data: null };
+    PERFIL = data || null;
+    $("nav-interna").querySelectorAll("button[data-area]").forEach(b => { b.hidden = !podeArea(b.dataset.area); });
+    document.querySelectorAll("[data-ir]").forEach(b => { b.hidden = !podeArea(b.dataset.ir); });
+    const primeira = areas.find(a => podeArea(a));
+    if (!primeira) { areas.forEach(a => { $("area-" + a).hidden = true; }); $("area-sem-acesso").hidden = false; return; }
+    mostrarArea(pode("visao") ? "visao" : primeira);
+    if (pode("estoque")) carregar();
+    if (pode("catalogo") || pode("visao") || pode("envio") || pode("regras")) carregarCatalogo();
+    if (pode("leads")) carregarLeads();
+  }
 
   // ---------- Dados ----------
   async function carregar() {
@@ -537,7 +576,7 @@
     const { data } = await sb.storage.from("fotos").createSignedUrls(caminhos, 60 * 60 * 6);
     (data || []).forEach(d => { if (d.signedUrl) urls[d.path] = d.signedUrl; });
   }
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && sb && !$("tela-app").hidden && $("painel").hidden) { carregar(); carregarCatalogo(); carregarLeads(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && sb && !$("tela-app").hidden && $("painel").hidden && PERFIL) { if (pode("estoque")) carregar(); if (pode("catalogo") || pode("visao") || pode("envio") || pode("regras")) carregarCatalogo(); if (pode("leads")) carregarLeads(); } });
 
   // ---------- Fotos ----------
   function reduzir(file, max = 1600, q = 0.82) {
@@ -786,7 +825,7 @@
   const brl = (n) => Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const CONF = { certo: "Código confere", provavel: "Provável · conferir", incerto: "Incerto · conferir" };
   function custoHTML(p) {
-    const c = p.custo; if (!c || !c.itens || !c.itens.length) return "";
+    const c = p.custo; if (!pode("custos") || !c || !c.itens || !c.itens.length) return "";
     const mk = Number(c.markup) || 3;
     return `<div class="custo"><div class="rot"><span>Custo e preço sugerido · só área interna</span><span class="conf ${esc(c.confianca)}">${esc(CONF[c.confianca] || "")}</span></div>
       ${c.itens.map((i, n) => `<div class="item"><b>${esc(i.rotulo)}</b>
@@ -1256,7 +1295,7 @@
     const cab = ["Custo (nota)", "Preço markup ×3", "Peça", "Categoria", "Nome atual", "Nome novo", "SKU", "Preço no site", "Preço novo", "Como vende", "Peças no jogo", "Estoque online", "Peso kg", "Comprimento cm", "Largura cm", "Altura cm", "Fotos a tirar", "Capa", "Texto", "Correção do texto", "NCM e origem", "Dúvida", "Resposta e observações", "Situação", "Atualizado por", "Atualizado em"];
     const cel = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const linhas = pecas.map(p => { const f = p.ficha || {};
-      const ci = (p.custo && p.custo.itens) || [];
+      const ci = (pode("custos") && p.custo && p.custo.itens) || [];
       return [ci.map(i => i.rotulo + ": R$ " + brl(i.custo)).join(" | "), ci.map(i => i.rotulo + ": R$ " + brl(i.preco3)).join(" | "), pad(p.peca), p.categoria, p.nome, f.nome_acao === "trocar" ? f.nome_novo : "", p.sku, p.preco_site, f.preco_acao === "manter" ? "" : f.preco_novo, VEN[f.vende] || "", f.jogo_qtd, f.estoque, f.peso, f.caixa_c, f.caixa_l, f.caixa_a,
         (f.fotos_tirar || []).join(", "), f.capa || 1, f.texto_acao === "corrigir" ? "Corrigir" : f.texto_acao === "aprovado" ? "Aprovado" : "", f.texto_correcao, f.ncm, p.confirmar, f.obs, ST[p.status], quem(p.atualizado_por), quando(p.atualizado_em)].map(cel).join(";"); });
     const csv = "﻿" + [cab.map(cel).join(";"), ...linhas].join("\r\n");
@@ -1354,6 +1393,100 @@
     const csv = "﻿" + [cab.map(cel).join(";"), ...linhas].join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = `leads-viva-home-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  // ---------- Usuários e acessos ----------
+  const ACESSOS = [["visao", "Visão geral", "Andamento do catálogo e decisões da loja"], ["leads", "Leads", "Contatos que chegam pelo site"], ["catalogo", "Catálogo", "Editar fichas, fotos e preços"],
+    ["estoque", "Estoque", "Peças do showroom"], ["envio", "Envio", "Montar caixas dos pedidos"], ["regras", "Regras", "Políticas da loja"], ["custos", "Ver custos e markup", "Custo da nota e preço ×3 nas fichas"]];
+  const NOME_AC = Object.fromEntries(ACESSOS.map(a => [a[0], a[1]]));
+  let usuarios = [];
+  function uAviso(t, erro) { $("u-avisos").innerHTML = t ? `<div class="aviso ${erro ? "erro" : ""}">${esc(t)}</div>` : ""; }
+  const msgErro = (e) => String((e && e.message) || "Não foi possível salvar.").replace(/^.*?:\s*/, "");
+  async function carregarUsuarios() {
+    const { data, error } = await sb.rpc("admin_listar_usuarios");
+    if (error) { $("u-lista").innerHTML = `<div class="aviso erro">Não foi possível carregar os usuários.</div>`; return; }
+    usuarios = data || []; renderUsuarios();
+  }
+  function renderUsuarios() {
+    $("u-lista").innerHTML = usuarios.map(u => `<button type="button" class="u-card" data-u="${u.user_id}">
+      <span style="min-width:0"><h3>${esc(u.nome || u.email)}</h3><p>${esc(u.email)}</p><p>${u.ultimo_acesso ? "Último acesso " + quando(u.ultimo_acesso) : "Nunca entrou"}</p></span>
+      <span style="display:flex;gap:4px;align-items:flex-start">${u.papel === "admin" ? '<span class="u-tag admin">Admin</span>' : '<span class="u-tag">Equipe</span>'}${u.ativo ? "" : '<span class="u-tag off">Desativado</span>'}</span>
+      <span class="chips-u">${u.papel === "admin" ? "<span>Todas as áreas</span>" : (u.acessos || []).length ? u.acessos.map(a => `<span>${esc(NOME_AC[a] || a)}</span>`).join("") : "<span>Nenhuma área</span>"}</span></button>`).join("")
+      || `<div class="vazio">Nenhum usuário.</div>`;
+  }
+  $("u-lista").addEventListener("click", e => { const b = e.target.closest(".u-card"); if (b) abrirUsuario(b.dataset.u); });
+  $("u-novo").addEventListener("click", () => abrirUsuario(null));
+  const acessosHTML = (sel, papel) => `<div class="acessos-op" id="u-acessos" ${papel === "admin" ? 'style="opacity:.5;pointer-events:none"' : ""}>${ACESSOS.map(([k, r, d]) => `<label><input type="checkbox" value="${k}" ${papel === "admin" || sel.includes(k) ? "checked" : ""}><span>${r}<br><small>${d}</small></span></label>`).join("")}</div>`;
+  function abrirUsuario(id) {
+    const u = id ? usuarios.find(x => x.user_id === id) : { nome: "", email: "", papel: "equipe", acessos: ["visao", "catalogo"], ativo: true };
+    if (!u) return;
+    const eu = PERFIL && id === PERFIL.user_id;
+    let papel = u.papel;
+    abrirPainel(id ? (u.nome || u.email) : "Novo usuário");
+    corpo.innerHTML = `
+      <div class="bloco"><div class="rot"><span>Dados</span></div>
+        <input class="solto" id="u-nome" value="${esc(u.nome || "")}" placeholder="Nome">
+        ${id ? `<p style="margin:0;font-size:14px">${esc(u.email)}</p>` : `<input class="solto" id="u-email" autocapitalize="none" placeholder="Usuário ou e-mail (ex.: janaina ou janaina@gmail.com)">`}</div>
+      <div class="bloco"><div class="rot"><span>Tipo de acesso</span></div>
+        <div class="opcoes" id="u-papel"><button type="button" data-v="equipe" aria-pressed="${papel === "equipe"}" ${eu ? "disabled" : ""}>Equipe</button><button type="button" data-v="admin" aria-pressed="${papel === "admin"}">Administrador</button></div>
+        <p class="muted" style="margin:0;font-size:12px">Administrador abre todas as áreas e gerencia os usuários.</p></div>
+      <div class="bloco"><div class="rot"><span>Áreas liberadas</span></div><div id="u-acessos-box">${acessosHTML(u.acessos || [], papel)}</div></div>
+      ${id ? `<div class="bloco"><div class="rot"><span>Situação</span></div>
+        <div class="opcoes" id="u-ativo"><button type="button" data-v="1" aria-pressed="${!!u.ativo}">Ativo</button><button type="button" data-v="0" aria-pressed="${!u.ativo}" ${eu ? "disabled" : ""}>Desativado</button></div>
+        <p class="muted" style="margin:0;font-size:12px">Desativado não consegue entrar, mas o cadastro fica guardado.</p></div>` : ""}
+      <div class="bloco"><div class="rot"><span>${id ? "Definir nova senha" : "Senha inicial"}</span></div>
+        <input class="solto" id="u-senha" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+        <input class="solto" id="u-senha2" type="password" autocomplete="new-password" placeholder="Repita a senha">
+        ${id ? `<button type="button" class="btn" id="u-salvar-senha">Salvar nova senha</button>` : ""}</div>
+      <div class="status" id="u-status" hidden></div>
+      <button type="button" class="btn cheio largo grande" id="u-salvar">${id ? "Salvar alterações" : "Criar usuário"}</button>
+      ${id && !eu ? `<button type="button" class="btn largo" id="u-excluir" style="color:var(--danger);border-color:var(--danger)">Excluir usuário</button>` : ""}`;
+    const st = (t, erro) => { const x = $("u-status"); x.hidden = !t; x.className = "status" + (erro ? " erro" : " ok"); x.textContent = t || ""; };
+    const lerAcessos = () => [...corpo.querySelectorAll("#u-acessos input:checked")].map(i => i.value);
+    $("u-papel").onclick = (e) => { const b = e.target.closest("button[data-v]"); if (!b || b.disabled) return; const sel = lerAcessos(); papel = b.dataset.v;
+      $("u-papel").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === papel)); $("u-acessos-box").innerHTML = acessosHTML(sel, papel); };
+    if ($("u-ativo")) $("u-ativo").onclick = (e) => { const b = e.target.closest("button[data-v]"); if (!b || b.disabled) return; $("u-ativo").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); };
+    const lerSenha = () => { const a = $("u-senha").value, b = $("u-senha2").value;
+      if (a.length < 8) { st("A senha precisa ter pelo menos 8 caracteres.", true); return null; }
+      if (a !== b) { st("As duas senhas estão diferentes.", true); return null; } return a; };
+    if ($("u-salvar-senha")) $("u-salvar-senha").onclick = async () => { const s1 = lerSenha(); if (!s1) return;
+      const { error } = await sb.rpc("admin_definir_senha", { p_user: id, p_senha: s1 });
+      if (error) return st(msgErro(error), true); $("u-senha").value = $("u-senha2").value = ""; st("Senha alterada. Passe a senha nova para a pessoa por um canal seguro."); };
+    $("u-salvar").onclick = async () => {
+      const nome = $("u-nome").value.trim(), acessos = papel === "admin" ? ACESSOS.map(a => a[0]) : lerAcessos();
+      if (!id) {
+        const em = emailDe($("u-email").value || ""); if (!$("u-email").value.trim()) return st("Informe o usuário ou e-mail.", true);
+        const s1 = lerSenha(); if (!s1) return;
+        const { error } = await sb.rpc("admin_criar_usuario", { p_email: em, p_senha: s1, p_nome: nome || em.split("@")[0], p_papel: papel, p_acessos: acessos });
+        if (error) return st(msgErro(error), true);
+        fecharPainel(); uAviso(`Usuário criado: ${em}. Ele entra com este login e a senha inicial.`); return carregarUsuarios();
+      }
+      const ativo = $("u-ativo") ? $("u-ativo").querySelector('[aria-pressed="true"]').dataset.v === "1" : true;
+      const { error } = await sb.rpc("admin_salvar_perfil", { p_user: id, p_nome: nome, p_papel: papel, p_acessos: acessos, p_ativo: ativo });
+      if (error) return st(msgErro(error), true);
+      fecharPainel(); uAviso("Alterações salvas."); carregarUsuarios();
+    };
+    if ($("u-excluir")) $("u-excluir").onclick = async () => {
+      if (!confirm(`Excluir o acesso de ${u.nome || u.email}? Essa ação não pode ser desfeita.`)) return;
+      const { error } = await sb.rpc("admin_excluir_usuario", { p_user: id });
+      if (error) return st(msgErro(error), true);
+      fecharPainel(); uAviso("Usuário excluído."); carregarUsuarios();
+    };
+  }
+  // Trocar a própria senha
+  $("btn-senha").addEventListener("click", () => {
+    abrirPainel("Minha senha");
+    corpo.innerHTML = `<div class="bloco"><div class="rot"><span>Nova senha</span></div>
+      <input class="solto" id="m-senha" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+      <input class="solto" id="m-senha2" type="password" autocomplete="new-password" placeholder="Repita a senha"></div>
+      <div class="status" id="m-status" hidden></div>
+      <button type="button" class="btn cheio largo grande" id="m-salvar">Salvar nova senha</button>`;
+    $("m-salvar").onclick = async () => { const a = $("m-senha").value, b = $("m-senha2").value, x = $("m-status");
+      const st = (t, e) => { x.hidden = false; x.className = "status" + (e ? " erro" : " ok"); x.textContent = t; };
+      if (a.length < 8) return st("Use pelo menos 8 caracteres.", true); if (a !== b) return st("As duas senhas estão diferentes.", true);
+      const { error } = await sb.auth.updateUser({ password: a });
+      if (error) return st("Não foi possível salvar. Tente de novo.", true);
+      $("m-senha").value = $("m-senha2").value = ""; st("Senha alterada."); };
   });
 
   // ---------- Início ----------
