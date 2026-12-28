@@ -125,6 +125,7 @@
   .linha { display: flex; align-items: center; gap: 8px; }
   .linha input { width: 100%; min-height: 48px; border: 1px solid var(--line); background: var(--bg); padding: 10px 12px; border-radius: 0; -webkit-appearance: none; font-size: 16px; }
   .linha span { color: var(--muted); font-size: 13px; flex: none; }
+  .var-item .linha input { min-width: 0; }
   .tres { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto; gap: 6px; align-items: center; }
   .tres input { min-width: 0; width: 100%; min-height: 48px; border: 1px solid var(--line); background: var(--bg); padding: 10px 8px; border-radius: 0; -webkit-appearance: none; font-size: 16px; text-align: center; }
   .tres span { color: var(--muted); font-size: 12px; }
@@ -816,7 +817,7 @@
   const FILTROS = [["todas", "Todas"], ["pendente", "Pendentes"], ["andamento", "Em andamento"], ["duvida", "Com dúvida"], ["revisada", "Revisadas"], ["na_loja", "Na loja"]];
   let pecas = [], decisoes = [], cFiltro = "todas", cTermo = "", cCat = "", cCarregou = false;
   const pad = (n) => String(n).padStart(2, "0");
-  const fotoURL = (p) => `/catalogo/peca-${pad(p)}.jpg?v=8`;
+  const fotoURL = (p) => `/catalogo/peca-${pad(p)}.jpg?v=9`;
   const tile = (p, n, k) => `<span class="ftile" style="background-image:url('${fotoURL(p)}');background-size:${n * 100}% 100%;background-position:${n > 1 ? ((k - 1) / (n - 1)) * 100 : 0}% 0"></span>`;
   const quem = (email) => { const u = String(email || "").split("@")[0]; return u ? u.split(/[._-]/).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(" ") : "—"; };
   const quando = (iso) => iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
@@ -836,15 +837,21 @@
       ${c.obs ? `<small>${esc(c.obs)}</small>` : ""}
       <small>Custo = valor da nota + IPI + frete rateado (8,1%). ${esc(c.nf || "")}.</small></div>`;
   }
-  const fechada = (p) => p.status === "revisada" || p.status === "na_loja";
+  const temVar = (f) => Array.isArray(f && f.variacoes) && f.variacoes.length > 0;
+  const unificada = (p) => !!(p.ficha && p.ficha.unificada_em);
+  const fechada = (p) => p.status === "revisada" || p.status === "na_loja" || unificada(p);
+  // Dúvida resolvida: respondida no campo de observações, ou dúvida de "unidade/par/jogo" resolvida ao escolher como vende
+  const duvidaOk = (p) => { const f = p.ficha || {}; if (!p.confirmar || !vz(f.obs)) return true;
+    return /unidade|o par|em jogo|quantas peças/i.test(p.confirmar) && !!f.vende && (f.vende !== "jogo" || !vz(f.jogo_qtd)); };
+  const precoOk = (p, f) => temVar(f) ? f.variacoes.every(v => !vz(v.preco)) : (temPreco(p) || !vz(f.preco_novo));
   // O que falta: cada item é um filtro do catálogo
   const FALTAS = [
-    ["preco", "Sem preço", "Sem preço", (p, f) => !temPreco(p) && vz(f.preco_novo)],
+    ["preco", "Sem preço", "Sem preço", (p, f) => !precoOk(p, f)],
     ["envio", "Sem dados de envio", "Envio", (p, f) => vz(f.peso) || vz(f.caixa_c) || vz(f.caixa_l) || vz(f.caixa_a)],
     ["estoque", "Sem estoque", "Estoque", (p, f) => vz(f.estoque)],
     ["fotos", "Fotos a conferir", "Fotos", (p, f) => !f.fotos_ok],
     ["texto", "Texto a aprovar", "Texto", (p, f) => !f.texto_acao || (f.texto_acao === "corrigir" && vz(f.texto_correcao))],
-    ["duvida", "Dúvida sem resposta", "Dúvida", (p, f) => !!p.confirmar && vz(f.obs)]
+    ["duvida", "Dúvida sem resposta", "Dúvida", (p, f) => !duvidaOk(p)]
   ];
   const falta = (p, k) => { const x = FALTAS.find(a => a[0] === k); return !!x && !fechada(p) && x[3](p, p.ficha || {}); };
   const faltasDe = (p) => fechada(p) ? [] : FALTAS.filter(a => a[3](p, p.ficha || {})).map(a => a[2]);
@@ -921,13 +928,13 @@
     const vazio = (v) => v === undefined || v === null || String(v).trim() === "";
     if (!f.fotos_ok) out.push("fotos");
     if (!f.nome_acao || (f.nome_acao === "trocar" && vazio(f.nome_novo))) out.push("nome");
-    if (!(f.preco_acao === "manter" && temPreco(p)) && vazio(f.preco_novo)) out.push("preço");
+    if (temVar(f) ? !f.variacoes.every(v => !vazio(v.preco)) : (!(f.preco_acao === "manter" && temPreco(p)) && vazio(f.preco_novo))) out.push("preço");
     if (!f.vende || (f.vende === "jogo" && vazio(f.jogo_qtd))) out.push("como vende");
     if (vazio(f.estoque)) out.push("estoque");
     if (vazio(f.peso)) out.push("peso");
     if (vazio(f.caixa_c) || vazio(f.caixa_l) || vazio(f.caixa_a)) out.push("caixa");
     if (!f.texto_acao || (f.texto_acao === "corrigir" && vazio(f.texto_correcao))) out.push("texto");
-    if (p.confirmar && vazio(f.obs)) out.push("dúvida");
+    if (!duvidaOk(p)) out.push("dúvida");
     return out;
   }
 
@@ -1008,7 +1015,7 @@
     const sel = $("c-cat");
     if (sel.options.length !== cats.length + 1) sel.innerHTML = `<option value="">Todas as categorias</option>` + cats.map(c => `<option>${esc(c)}</option>`).join("");
     sel.value = cCat;
-    const passa = (p, f) => f === "todas" || (f === "duvida" ? !!p.confirmar && p.status !== "na_loja" && p.status !== "revisada" : p.status === f);
+    const passa = (p, f) => f === "todas" || (f === "duvida" ? !duvidaOk(p) && !fechada(p) : p.status === f);
     $("c-chips").innerHTML = FILTROS.map(([k, r]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="${k === cFiltro}">${r}<small>${pecas.filter(p => passa(p, k)).length}</small></button>`).join("");
     const t = norm(cTermo);
     $("c-falta").innerHTML = FALTAS.map(([k, r]) => { const n = pecas.filter(p => passa(p, cFiltro) && falta(p, k)).length;
@@ -1017,9 +1024,10 @@
       .filter(p => !t || norm([pad(p.peca), p.peca, p.nome, p.sku, p.ficha && p.ficha.nome_novo].join(" ")).includes(t));
     $("c-lista").innerHTML = lista.map(p => {
       const f = p.ficha || {}, capa = Number(f.capa) || 1;
-      const preco = f.preco_acao === "novo" || (!temPreco(p) && f.preco_novo) ? (f.preco_novo ? "R$ " + f.preco_novo : "") : p.preco_site;
+      const preco = unificada(p) ? "Unificada na ficha " + pad(f.unificada_em) : temVar(f) ? f.variacoes.length + " tamanhos · " + f.variacoes.map(v => (v.nome || "?") + " " + (v.preco ? "R$ " + v.preco : "sem preço")).join(" · ")
+        : f.preco_acao === "novo" || (!temPreco(p) && f.preco_novo) ? (f.preco_novo ? "R$ " + f.preco_novo : "") : p.preco_site;
       return `<button type="button" class="card-cat" data-p="${p.peca}">${tile(p.peca, p.n_fotos, capa)}
-        <span style="min-width:0"><p>${pad(p.peca)} · ${esc(p.categoria)}</p><h3>${p.confirmar && p.status !== "revisada" && p.status !== "na_loja" ? '<span class="ponto" title="Tem dúvida para confirmar"></span>' : ""}${esc(f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome)}</h3><p>${esc(preco || "sem preço")}</p>${faltasDe(p).length ? `<p class="falta-linha">Falta: ${esc(faltasDe(p).join(", "))}</p>` : ""}</span>
+        <span style="min-width:0"><p>${pad(p.peca)} · ${esc(p.categoria)}</p><h3>${!duvidaOk(p) && !fechada(p) ? '<span class="ponto" title="Tem dúvida para confirmar"></span>' : ""}${esc(f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome)}</h3><p>${esc(preco || "sem preço")}</p>${faltasDe(p).length ? `<p class="falta-linha">Falta: ${esc(faltasDe(p).join(", "))}</p>` : ""}</span>
         <span class="selo ${p.status}">${ST[p.status] || p.status}</span></button>`;
     }).join("");
     renderEnvio();
@@ -1123,7 +1131,8 @@
     corpo.innerHTML = `
       <div class="ficha-topo"><span class="caps muted">${pad(p.peca)} · ${esc(p.categoria)}</span><h2>${esc(p.nome)}</h2></div>
       <dl class="atual"><dt>Preço no site</dt><dd>${esc(p.preco_site)}</dd><dt>Estoque no site</dt><dd>${esc(p.estoque_site)}</dd><dt>SKU</dt><dd>${esc(p.sku)}</dd></dl>
-      ${p.confirmar ? `<div class="confirmar-box"><b>PARA CONFIRMAR</b>${esc(p.confirmar)}</div>` : ""}
+      ${unificada(p) ? `<div class="confirmar-box"><b>UNIFICADA</b>Esta ficha virou a variação de tamanho da ficha ${pad(f.unificada_em)}. Ela não aparece mais nas pendências nem na exportação, e fica guardada até alguém confirmar a exclusão.</div>` : ""}
+      ${p.confirmar && !duvidaOk(p) ? `<div class="confirmar-box"><b>PARA CONFIRMAR</b>${esc(p.confirmar)}</div>` : ""}
 
       <div class="bloco"><div class="rot"><span>Fotos no site (${n - tirar.size}) · toque para ampliar</span>${feito(f.fotos_ok)}</div>
         <div class="grade-fotos" id="fx-grade">${Array.from({ length: n }, (_, i) => i + 1).filter(k => !tirar.has(k)).map(k => `<button type="button" data-k="${k}" class="${capa === k ? "capa" : ""}" aria-label="Foto ${k}">${tile(p.peca, n, k)}<span class="n">${k}</span></button>`).join("")}</div>
@@ -1149,6 +1158,15 @@
         <div class="linha" ${temPreco(p) && f.preco_acao !== "novo" ? "hidden" : ""} id="fx-preco"><span>R$</span><input data-campo="preco_novo" inputmode="decimal" value="${esc(f.preco_novo || "")}" placeholder="0,00"></div></div>
       ${custoHTML(p)}
 
+      <div class="bloco"><div class="rot"><span>Variações de tamanho</span>${temVar(f) ? feito(f.variacoes.every(v => !vz(v.preco))) : ""}</div>
+        <p class="muted" style="margin:0;font-size:12px">Use quando a mesma peça existe em mais de um tamanho. Na loja vira um anúncio só, com seletor de tamanho, e cada tamanho tem preço, medidas, estoque e descrição próprios.${temVar(f) ? " Com variações, vale o preço de cada tamanho." : ""}</p>
+        <div id="fx-var">${(f.variacoes || []).map((v, i) => `<div class="var-item" style="border:1px solid var(--line);padding:10px;display:grid;gap:6px">
+          <div class="linha"><input data-vi="${i}" data-vk="nome" value="${esc(v.nome || "")}" placeholder="Tamanho (P, M, G ou 24 cm)"><input data-vi="${i}" data-vk="preco" inputmode="decimal" value="${esc(v.preco || "")}" placeholder="Preço R$"></div>
+          <div class="linha"><input data-vi="${i}" data-vk="medidas" value="${esc(v.medidas || "")}" placeholder="Medidas"><input data-vi="${i}" data-vk="estoque" inputmode="numeric" value="${esc(v.estoque ?? "")}" placeholder="Estoque"><input data-vi="${i}" data-vk="sku" value="${esc(v.sku || "")}" placeholder="SKU"></div>
+          <textarea data-vi="${i}" data-vk="descricao" style="min-height:60px" placeholder="Descrição deste tamanho">${esc(v.descricao || "")}</textarea>
+          <button type="button" class="btn" data-vdel="${i}" style="justify-self:start">Remover este tamanho</button></div>`).join("")}</div>
+        <button type="button" class="btn" id="fx-var-add">+ Adicionar tamanho</button></div>
+
       <div class="bloco"><div class="rot"><span>Como vende</span>${feito(!falta.includes("como vende"))}</div>
         ${opc("vende", [["unidade", "Unidade"], ["par", "Par"], ["jogo", "Jogo"]], f.vende)}
         <div class="linha" ${f.vende === "jogo" ? "" : "hidden"} id="fx-jogo"><span>Jogo com</span><input data-campo="jogo_qtd" inputmode="numeric" value="${esc(f.jogo_qtd || "")}"><span>peças</span></div></div>
@@ -1173,8 +1191,8 @@
       <div class="bloco"><div class="rot"><span>NCM e origem · preenchido pelo contador</span></div>
         <input class="solto" data-campo="ncm" value="${esc(f.ncm || "")}" placeholder="Ex.: 7013.99.00 · nacional"></div>
 
-      <div class="bloco"><div class="rot"><span>${p.confirmar ? "Resposta à dúvida e observações" : "Observações"}</span>${p.confirmar ? feito(!falta.includes("dúvida")) : ""}</div>
-        <textarea data-campo="obs" placeholder="${p.confirmar ? "Responda a dúvida em amarelo aqui" : "Algo mais sobre esta peça"}">${esc(f.obs || "")}</textarea></div>
+      <div class="bloco"><div class="rot"><span>${!duvidaOk(p) ? "Resposta à dúvida e observações" : "Observações"}</span>${!duvidaOk(p) ? feito(false) : ""}</div>
+        <textarea data-campo="obs" placeholder="${!duvidaOk(p) ? "Responda a dúvida em amarelo aqui" : "Algo mais sobre esta peça"}">${esc(f.obs || "")}</textarea></div>
 
       <div class="status ${p.status === "na_loja" ? "ok" : ""}" id="fx-status">${fichaStatusHTML(p, falta)}</div>
       <div class="duas"><button type="button" class="btn" id="fx-ant" ${idx <= 0 ? "disabled" : ""}>‹ Anterior</button><button type="button" class="btn" id="fx-prox" ${idx >= pecas.length - 1 ? "disabled" : ""}>Próxima ›</button></div>
@@ -1200,6 +1218,12 @@
       mudar({ [el.dataset.campo]: el.value.trim() }, false);
     }));
     $("fx-fotosok").onclick = () => mudar({ fotos_ok: !fp.ficha.fotos_ok }, true);
+    const fv = $("fx-var");
+    fv.addEventListener("input", (e) => { const el = e.target.closest("[data-vi]"); if (!el) return; const vs = (fp.ficha.variacoes || []).map(v => ({ ...v }));
+      vs[+el.dataset.vi][el.dataset.vk] = el.value; mudar({ variacoes: vs }, false); });
+    fv.addEventListener("click", (e) => { const b = e.target.closest("[data-vdel]"); if (!b) return; const vs = (fp.ficha.variacoes || []).map(v => ({ ...v })); const v = vs[+b.dataset.vdel];
+      if (!confirm(`Remover o tamanho ${v.nome || ""}?`)) return; vs.splice(+b.dataset.vdel, 1); mudar({ variacoes: vs }, true); });
+    $("fx-var-add").onclick = () => { const vs = (fp.ficha.variacoes || []).map(v => ({ ...v })); vs.push({ nome: "", preco: "", medidas: "", estoque: "1", sku: "", descricao: "" }); mudar({ variacoes: vs }, true); };
     const nomePatch = () => { const v = $("fx-nome").value.trim(); return v && v !== fp.nome ? { nome_acao: "trocar", nome_novo: v } : { nome_acao: "manter", nome_novo: "" }; };
     $("fx-nome").addEventListener("input", () => mudar(nomePatch(), false));
     if ($("fx-nome-ok")) $("fx-nome-ok").onclick = () => mudar(nomePatch(), true);
@@ -1253,7 +1277,7 @@
     const { data } = await sb.from("catalogo_historico").select("mudanca,status,por,em").eq("peca", alvo.peca).order("em", { ascending: false }).limit(8);
     if (fp !== alvo) return; histCache = data || []; carregarHistoricoCache();
   }
-  const NOMES = { fotos_ok: "fotos", fotos_tirar: "fotos", capa: "capa", nome_acao: "nome", nome_novo: "nome", fornecedor: "fornecedor", fornecedor_nome: "fornecedor", fornecedor_codigo: "fornecedor", preco_acao: "preço", preco_novo: "preço", vende: "como vende", jogo_qtd: "como vende", estoque: "estoque", peso: "peso", caixa: "caixa", caixa_c: "caixa", caixa_l: "caixa", caixa_a: "caixa", texto_acao: "texto", texto_correcao: "texto", ncm: "NCM", obs: "observações" };
+  const NOMES = { fotos_ok: "fotos", fotos_tirar: "fotos", capa: "capa", nome_acao: "nome", nome_novo: "nome", fornecedor: "fornecedor", fornecedor_nome: "fornecedor", fornecedor_codigo: "fornecedor", variacoes: "variações", unificada_em: "unificação", preco_acao: "preço", preco_novo: "preço", vende: "como vende", jogo_qtd: "como vende", estoque: "estoque", peso: "peso", caixa: "caixa", caixa_c: "caixa", caixa_l: "caixa", caixa_a: "caixa", texto_acao: "texto", texto_correcao: "texto", ncm: "NCM", obs: "observações" };
   function carregarHistoricoCache() {
     const h = $("fx-hist"); if (!h) return;
     h.innerHTML = histCache.length ? `<span class="caps">Histórico</span>` + histCache.map(x => {
@@ -1304,12 +1328,13 @@
   // ---------- Exportar planilha do catálogo ----------
   $("c-exportar").addEventListener("click", () => {
     const VEN = { unidade: "Unidade", par: "Par", jogo: "Jogo" };
-    const cab = ["Custo (nota)", "Preço markup ×3", "Peça", "Categoria", "Nome original", "Nome de venda", "Fornecedor", "Nome no fornecedor", "Código do fornecedor", "SKU", "Preço no site", "Preço novo", "Como vende", "Peças no jogo", "Estoque online", "Peso kg", "Comprimento cm", "Largura cm", "Altura cm", "Fotos a tirar", "Capa", "Texto", "Correção do texto", "NCM e origem", "Dúvida", "Resposta e observações", "Situação", "Atualizado por", "Atualizado em"];
+    const cab = ["Custo (nota)", "Preço markup ×3", "Peça", "Categoria", "Nome original", "Nome de venda", "Fornecedor", "Nome no fornecedor", "Código do fornecedor", "SKU", "Preço no site", "Preço novo", "Como vende", "Peças no jogo", "Estoque online", "Peso kg", "Comprimento cm", "Largura cm", "Altura cm", "Fotos a tirar", "Capa", "Texto", "Correção do texto", "NCM e origem", "Dúvida", "Resposta e observações", "Situação", "Atualizado por", "Atualizado em", "Variação", "Preço da variação", "Medidas da variação", "Estoque da variação", "SKU da variação", "Descrição da variação"];
     const cel = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const linhas = pecas.map(p => { const f = p.ficha || {};
+    const linhas = pecas.filter(p => !unificada(p)).flatMap(p => { const f = p.ficha || {};
       const ci = (pode("custos") && p.custo && p.custo.itens) || [];
-      return [ci.map(i => i.rotulo + ": R$ " + brl(i.custo)).join(" | "), ci.map(i => i.rotulo + ": R$ " + brl(i.preco3)).join(" | "), pad(p.peca), p.categoria, p.nome, f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome, f.fornecedor, f.fornecedor_nome, f.fornecedor_codigo, p.sku, p.preco_site, f.preco_acao === "manter" ? "" : f.preco_novo, VEN[f.vende] || "", f.jogo_qtd, f.estoque, f.peso, f.caixa_c, f.caixa_l, f.caixa_a,
-        (f.fotos_tirar || []).join(", "), f.capa || 1, f.texto_acao === "corrigir" ? "Corrigir" : f.texto_acao === "aprovado" ? "Aprovado" : "", f.texto_correcao, f.ncm, p.confirmar, f.obs, ST[p.status], quem(p.atualizado_por), quando(p.atualizado_em)].map(cel).join(";"); });
+      const base = [ci.map(i => i.rotulo + ": R$ " + brl(i.custo)).join(" | "), ci.map(i => i.rotulo + ": R$ " + brl(i.preco3)).join(" | "), pad(p.peca), p.categoria, p.nome, f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome, f.fornecedor, f.fornecedor_nome, f.fornecedor_codigo, p.sku, p.preco_site, f.preco_acao === "manter" ? "" : f.preco_novo, VEN[f.vende] || "", f.jogo_qtd, f.estoque, f.peso, f.caixa_c, f.caixa_l, f.caixa_a,
+        (f.fotos_tirar || []).join(", "), f.capa || 1, f.texto_acao === "corrigir" ? "Corrigir" : f.texto_acao === "aprovado" ? "Aprovado" : "", f.texto_correcao, f.ncm, p.confirmar, f.obs, ST[p.status], quem(p.atualizado_por), quando(p.atualizado_em)];
+      return (temVar(f) ? f.variacoes : [null]).map(v => [...base, ...(v ? [v.nome, v.preco, v.medidas, v.estoque, v.sku, v.descricao] : ["", "", "", "", "", ""])].map(cel).join(";")); });
     const csv = "﻿" + [cab.map(cel).join(";"), ...linhas].join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = `catalogo-viva-objetos-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
