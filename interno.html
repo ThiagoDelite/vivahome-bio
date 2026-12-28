@@ -1134,9 +1134,15 @@
         <p class="faltam" style="margin:0">Capa: foto ${capa}</p>
         <div class="opcoes"><button type="button" id="fx-fotosok" aria-pressed="${!!f.fotos_ok}">${f.fotos_ok ? "Fotos conferidas" : "Marcar fotos como conferidas"}</button></div></div>
 
-      <div class="bloco"><div class="rot"><span>Nome no site</span>${feito(f.nome_acao === "manter" || (f.nome_acao === "trocar" && f.nome_novo))}</div>
-        ${opc("nome_acao", [["manter", "Manter"], ["trocar", "Trocar"]], f.nome_acao)}
-        <input class="solto" data-campo="nome_novo" value="${esc(f.nome_novo || "")}" placeholder="Nome novo, como o cliente deve ver" ${f.nome_acao === "trocar" ? "" : "hidden"}></div>
+      <div class="bloco"><div class="rot"><span>Nome de venda</span>${feito(f.nome_acao === "manter" || (f.nome_acao === "trocar" && f.nome_novo))}</div>
+        <input class="solto" id="fx-nome" value="${esc(f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome)}" placeholder="Nome como o cliente vê no site">
+        <div class="linha" style="justify-content:space-between;flex-wrap:wrap"><span style="font-size:12px;white-space:normal">${f.nome_acao === "trocar" && f.nome_novo ? "Nome original: " + esc(p.nome) : "Edite o texto acima se quiser mudar o nome."}</span>
+          ${f.nome_acao ? "" : `<button type="button" class="btn" id="fx-nome-ok">Confirmar nome</button>`}</div></div>
+
+      <div class="bloco"><div class="rot"><span>Fornecedor</span></div>
+        <input class="solto" data-campo="fornecedor" value="${esc(f.fornecedor || "")}" placeholder="Fornecedor (ex.: Florarte)">
+        <input class="solto" data-campo="fornecedor_nome" value="${esc(f.fornecedor_nome || "")}" placeholder="Nome do produto no fornecedor">
+        <input class="solto" data-campo="fornecedor_codigo" value="${esc(f.fornecedor_codigo || "")}" placeholder="Código do produto no fornecedor"></div>
 
       <div class="bloco"><div class="rot"><span>Preço de venda</span>${feito(!falta.includes("preço"))}</div>
         ${temPreco(p) ? opc("preco_acao", [["manter", "Manter " + p.preco_site], ["novo", "Preço novo"]], f.preco_acao) : ""}
@@ -1194,6 +1200,9 @@
       mudar({ [el.dataset.campo]: el.value.trim() }, false);
     }));
     $("fx-fotosok").onclick = () => mudar({ fotos_ok: !fp.ficha.fotos_ok }, true);
+    const nomePatch = () => { const v = $("fx-nome").value.trim(); return v && v !== fp.nome ? { nome_acao: "trocar", nome_novo: v } : { nome_acao: "manter", nome_novo: "" }; };
+    $("fx-nome").addEventListener("input", () => mudar(nomePatch(), false));
+    if ($("fx-nome-ok")) $("fx-nome-ok").onclick = () => mudar(nomePatch(), true);
     $("fx-caixa").onclick = (e) => { const b = e.target.closest("button[data-cx]"); if (!b) return; const k = b.dataset.cx;
       mudar(CAIXAS[k] ? { caixa: k, caixa_c: String(CAIXAS[k].c), caixa_l: String(CAIXAS[k].l), caixa_a: String(CAIXAS[k].a) } : { caixa: "outra" }, true); };
     corpo.querySelectorAll("[data-usar]").forEach(b => b.onclick = () => mudar(temPreco(fp) ? { preco_acao: "novo", preco_novo: b.dataset.usar } : { preco_novo: b.dataset.usar }, true));
@@ -1241,7 +1250,7 @@
     const { data } = await sb.from("catalogo_historico").select("mudanca,status,por,em").eq("peca", alvo.peca).order("em", { ascending: false }).limit(8);
     if (fp !== alvo) return; histCache = data || []; carregarHistoricoCache();
   }
-  const NOMES = { fotos_ok: "fotos", fotos_tirar: "fotos", capa: "capa", nome_acao: "nome", nome_novo: "nome", preco_acao: "preço", preco_novo: "preço", vende: "como vende", jogo_qtd: "como vende", estoque: "estoque", peso: "peso", caixa: "caixa", caixa_c: "caixa", caixa_l: "caixa", caixa_a: "caixa", texto_acao: "texto", texto_correcao: "texto", ncm: "NCM", obs: "observações" };
+  const NOMES = { fotos_ok: "fotos", fotos_tirar: "fotos", capa: "capa", nome_acao: "nome", nome_novo: "nome", fornecedor: "fornecedor", fornecedor_nome: "fornecedor", fornecedor_codigo: "fornecedor", preco_acao: "preço", preco_novo: "preço", vende: "como vende", jogo_qtd: "como vende", estoque: "estoque", peso: "peso", caixa: "caixa", caixa_c: "caixa", caixa_l: "caixa", caixa_a: "caixa", texto_acao: "texto", texto_correcao: "texto", ncm: "NCM", obs: "observações" };
   function carregarHistoricoCache() {
     const h = $("fx-hist"); if (!h) return;
     h.innerHTML = histCache.length ? `<span class="caps">Histórico</span>` + histCache.map(x => {
@@ -1292,11 +1301,11 @@
   // ---------- Exportar planilha do catálogo ----------
   $("c-exportar").addEventListener("click", () => {
     const VEN = { unidade: "Unidade", par: "Par", jogo: "Jogo" };
-    const cab = ["Custo (nota)", "Preço markup ×3", "Peça", "Categoria", "Nome atual", "Nome novo", "SKU", "Preço no site", "Preço novo", "Como vende", "Peças no jogo", "Estoque online", "Peso kg", "Comprimento cm", "Largura cm", "Altura cm", "Fotos a tirar", "Capa", "Texto", "Correção do texto", "NCM e origem", "Dúvida", "Resposta e observações", "Situação", "Atualizado por", "Atualizado em"];
+    const cab = ["Custo (nota)", "Preço markup ×3", "Peça", "Categoria", "Nome original", "Nome de venda", "Fornecedor", "Nome no fornecedor", "Código do fornecedor", "SKU", "Preço no site", "Preço novo", "Como vende", "Peças no jogo", "Estoque online", "Peso kg", "Comprimento cm", "Largura cm", "Altura cm", "Fotos a tirar", "Capa", "Texto", "Correção do texto", "NCM e origem", "Dúvida", "Resposta e observações", "Situação", "Atualizado por", "Atualizado em"];
     const cel = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const linhas = pecas.map(p => { const f = p.ficha || {};
       const ci = (pode("custos") && p.custo && p.custo.itens) || [];
-      return [ci.map(i => i.rotulo + ": R$ " + brl(i.custo)).join(" | "), ci.map(i => i.rotulo + ": R$ " + brl(i.preco3)).join(" | "), pad(p.peca), p.categoria, p.nome, f.nome_acao === "trocar" ? f.nome_novo : "", p.sku, p.preco_site, f.preco_acao === "manter" ? "" : f.preco_novo, VEN[f.vende] || "", f.jogo_qtd, f.estoque, f.peso, f.caixa_c, f.caixa_l, f.caixa_a,
+      return [ci.map(i => i.rotulo + ": R$ " + brl(i.custo)).join(" | "), ci.map(i => i.rotulo + ": R$ " + brl(i.preco3)).join(" | "), pad(p.peca), p.categoria, p.nome, f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome, f.fornecedor, f.fornecedor_nome, f.fornecedor_codigo, p.sku, p.preco_site, f.preco_acao === "manter" ? "" : f.preco_novo, VEN[f.vende] || "", f.jogo_qtd, f.estoque, f.peso, f.caixa_c, f.caixa_l, f.caixa_a,
         (f.fotos_tirar || []).join(", "), f.capa || 1, f.texto_acao === "corrigir" ? "Corrigir" : f.texto_acao === "aprovado" ? "Aprovado" : "", f.texto_correcao, f.ncm, p.confirmar, f.obs, ST[p.status], quem(p.atualizado_por), quando(p.atualizado_em)].map(cel).join(";"); });
     const csv = "﻿" + [cab.map(cel).join(";"), ...linhas].join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
