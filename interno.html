@@ -180,7 +180,7 @@
   .contatos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .contatos a { text-decoration: none; }
   /* Visualizador */
-  .visor { position: fixed; inset: 0; z-index: 60; background: #000; color: #fff; display: grid; grid-template-rows: auto minmax(0,1fr) auto; padding: env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px); }
+  .visor { position: fixed; inset: 0; z-index: 60; background: #000; color: #fff; display: grid; grid-template-rows: auto minmax(0,1fr) auto auto; padding: env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px); }
   .visor-topo { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; font-size: 12px; letter-spacing: .12em; }
   .visor-topo button { min-width: 44px; min-height: 44px; border: 1px solid rgba(255,255,255,.3); background: none; color: #fff; font-size: 18px; cursor: pointer; }
   .visor-meio { display: grid; grid-template-columns: 48px minmax(0,1fr) 48px; align-items: center; min-height: 0; }
@@ -607,6 +607,47 @@
   .dd-menu.falta .chip[data-k=""] { border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; margin-top: 4px; }
   .dd-limpar { border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 13px; padding: 8px; }
   @media (max-width: 600px) { .dd { flex: 1 1 0; min-width: 0; } .dd-btn { min-width: 0; width: 100%; } .dd#dd-falta .dd-menu { left: auto; right: 0; transform-origin: top right; } .dd-menu { min-width: min(280px, 88vw); } }
+
+  /* Fotos por tamanho */
+  .etq { padding: 12px; border-radius: 14px; background: var(--surface); display: grid; gap: 9px; }
+  .etq.ativo { box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .etq p { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .etq p b { color: var(--ink); font-weight: 600; }
+  .etq-fim { border: 0; background: var(--ink); color: var(--on-ink); border-radius: 99px; padding: 3px 12px; font-size: 12px; cursor: pointer; margin-left: 4px; }
+  .etq-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .etq-pl { height: 34px; padding: 0 13px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .etq-pl small { color: var(--muted); font-size: 11.5px; }
+  .etq-pl.warn small { color: var(--c-ambar); font-weight: 600; }
+  .etq-pl.on { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+  .etq-pl.on small { color: var(--on-ink); opacity: .7; }
+  .etq-pl.info { cursor: default; background: none; }
+  .grade-fotos .selo-f { position: absolute; top: 4px; left: 4px; background: rgba(255,255,255,.93); color: #141414; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 99px; max-width: calc(100% - 8px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .grade-fotos .selo-f.sel { background: #141414; color: #fff; }
+  .grade-fotos .ponto-f { position: absolute; top: 5px; left: 5px; width: 11px; height: 11px; border-radius: 50%; background: #d4a93a; box-shadow: 0 0 0 2px #fff; }
+  .grade-fotos .chk-f { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; background: #141414; color: #fff; font-size: 11px; display: grid; place-items: center; }
+  .grade-fotos.etiquetando button { cursor: copy; }
+  .grade-fotos button.etq-on { outline: 3px solid var(--ink); outline-offset: -3px; }
+  .vcards { display: grid; gap: 8px; }
+  @media (min-width: 1200px) { .vcards { grid-template-columns: 1fr 1fr; } .vcard.aberto { grid-column: 1 / -1; } }
+  .vcard { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: grid; gap: 8px; }
+  .vcab { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+  .vcab b { font-size: 15px; font-weight: 600; }
+  .vsku { font-size: 12px; }
+  .pendtxt { color: var(--c-ambar); }
+  .vcnt { margin-left: auto; font-size: 12px; padding: 2px 9px; border-radius: 99px; background: rgba(47,122,69,.15); color: var(--c-verde); }
+  .vcnt.zero { background: rgba(201,162,39,.16); color: var(--c-ambar); }
+  .vcab .fx-editar { height: 30px; }
+  .vfaixa { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .vfaixa button { position: relative; flex: none; width: 56px; padding: 0; border: 0; border-radius: 9px; overflow: hidden; background: none; cursor: zoom-in; }
+  .vfaixa button:first-child { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .vmain { position: absolute; left: 3px; bottom: 3px; font-size: 9.5px; background: #141414; color: #fff; padding: 1px 5px; border-radius: 99px; }
+  .vcard:not(.aberto) .vcampos { display: none; }
+  .vcampos { display: grid; gap: 6px; }
+  .visor-tam { padding: 4px 16px 0; text-align: center; }
+  .visor-tam p { margin: 0 0 6px; font-size: 12px; color: rgba(255,255,255,.7); }
+  .visor-tam div { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .visor-tam button { height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid rgba(255,255,255,.4); background: none; color: #fff; font-size: 13px; cursor: pointer; }
+  .visor-tam button[aria-pressed="true"] { background: #fff; color: #000; }
   /* Botão de tema */
   .btn-tema .ic-sol { display: none; }
   .btn-tema[aria-pressed="true"] .ic-sol { display: block; }
@@ -772,6 +813,7 @@
 <div class="visor" id="visor" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
   <div class="visor-topo"><span id="visor-cont"></span><button type="button" id="visor-fechar" aria-label="Fechar">×</button></div>
   <div class="visor-meio"><button type="button" id="visor-ant" aria-label="Foto anterior">‹</button><span class="ftile" id="visor-img"></span><button type="button" id="visor-prox" aria-label="Próxima foto">›</button></div>
+  <div class="visor-tam" id="visor-tam" hidden></div>
   <div class="visor-acoes"><button type="button" id="visor-tirar">Tirar esta foto</button><button type="button" id="visor-capa">Usar como capa</button></div>
 </div>
 
@@ -1193,7 +1235,7 @@
     ["preco", "Sem preço", "Sem preço", (p, f) => !precoOk(p, f)],
     ["envio", "Sem dados de envio", "Envio", (p, f) => vz(f.peso) || vz(f.caixa_c) || vz(f.caixa_l) || vz(f.caixa_a)],
     ["estoque", "Sem estoque", "Estoque", (p, f) => vz(f.estoque)],
-    ["fotos", "Fotos a conferir", "Fotos", (p, f) => !f.fotos_ok],
+    ["fotos", "Fotos a conferir", "Fotos", (p, f) => !f.fotos_ok || !fotosTamOk(p)],
     ["texto", "Texto a aprovar", "Texto", (p, f) => !f.texto_acao || (f.texto_acao === "corrigir" && vz(f.texto_correcao))],
     ["duvida", "Dúvida sem resposta", "Dúvida", (p, f) => !duvidaOk(p)]
   ];
@@ -1273,7 +1315,7 @@
   function faltam(p) {
     const f = p.ficha || {}, out = [];
     const vazio = (v) => v === undefined || v === null || String(v).trim() === "";
-    if (!f.fotos_ok) out.push("fotos");
+    if (!f.fotos_ok || !fotosTamOk(p)) out.push("fotos");
     if (!f.nome_acao || (f.nome_acao === "trocar" && vazio(f.nome_novo))) out.push("nome");
     if (temVar(f) ? !f.variacoes.every(v => !vazio(v.preco)) : (!(f.preco_acao === "manter" && temPreco(p)) && vazio(f.preco_novo))) out.push("preço");
     if (!f.vende || (f.vende === "jogo" && vazio(f.jogo_qtd))) out.push("como vende");
@@ -1529,7 +1571,7 @@
   let fp = null, salvarTimer = null, pendente = {}, lixeiraAberta = false;
   function abrirFicha(n) {
     fp = pecas.find(p => p.peca === n); if (!fp) return;
-    fp.ficha = fp.ficha || {}; pendente = {}; abertos = null; maisAberto = false;
+    fp.ficha = fp.ficha || {}; pendente = {}; abertos = null; maisAberto = false; etqSel = null; varAbertos = new Set();
     abrirPainel(`Peça ${pad(n)} de ${pecas.length}`);
     desenharFicha(); carregarHistorico();
   }
@@ -1540,6 +1582,37 @@
   let abertos = null, maisAberto = false, arrastou = false;
   const okIc = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>`;
   const pendIc = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg>`;
+  let etqSel = null, varAbertos = new Set();
+  const novoIdVar = (i) => "t" + Date.now().toString(36) + i;
+  const tagsFoto = (f, k) => ((f || {}).fotos_tam || {})[k] || [];
+  const fotosDoTam = (p, id) => id ? ordemFotos(p).filter(k => tagsFoto(p.ficha, k).includes(id)) : [];
+  function fotosTamOk(p) { const f = p.ficha || {}; if (!temVar(f)) return true; return f.variacoes.every(v => fotosDoTam(p, v.id).length > 0); }
+  function fotosTamTexto(p, v) { const o = ordemFotos(p), ks = fotosDoTam(p, v.id).map(k => o.indexOf(k) + 1); return ks.length ? ks.join(", ") + " (principal: " + ks[0] + ")" : ""; }
+  const nomeVar = (v, i) => (v.nome || "").trim() || "Tamanho " + (i + 1);
+  function seloFoto(f, k) { const t = tagsFoto(f, k); if (!t.length) return ""; if (t.includes("geral")) return "Geral";
+    const nomes = t.map(id => { const i = (f.variacoes || []).findIndex(x => x.id === id); return i < 0 ? null : nomeVar(f.variacoes[i], i); }).filter(Boolean);
+    return nomes.length ? nomes[0] + (nomes.length > 1 ? " +" + (nomes.length - 1) : "") : ""; }
+  function idsVar(f) { let mud = false; const vs = (f.variacoes || []).map((v, i) => { if (v.id) return v; mud = true; return { ...v, id: novoIdVar(i) }; }); return { vs, mud }; }
+  const idEtq = (f, key) => key === "geral" ? "geral" : ((f.variacoes || [])[key] || {}).id;
+  function etqHTML(p, ordem) {
+    const f = p.ficha; if (!temVar(f)) return "";
+    const sem = ordem.filter(k => !tagsFoto(f, k).length).length;
+    const opts = [["geral", "Geral"], ...f.variacoes.map((v, i) => [i, nomeVar(v, i)])];
+    const rot = etqSel === null ? "" : (opts.find(o => String(o[0]) === String(etqSel)) || ["", ""])[1];
+    return `<div class="etq${etqSel !== null ? " ativo" : ""}"><p>${etqSel === null ? "<b>Fotos por tamanho:</b> escolha um tamanho e toque nas fotos dele." : `<b>Etiquetando ${esc(rot)}:</b> toque nas fotos. Toque de novo para tirar. <button type="button" class="etq-fim" id="etq-fim">Concluir</button>`}</p>
+      <div class="etq-pills">${opts.map(([key, nm]) => { const id = idEtq(f, key), n = id ? ordem.filter(k => tagsFoto(f, k).includes(id)).length : 0;
+        return `<button type="button" class="etq-pl${String(etqSel) === String(key) ? " on" : ""}${key !== "geral" && !n ? " warn" : ""}" data-etq="${key}">${esc(nm)} <small>${n}</small></button>`; }).join("")}
+      <span class="etq-pl info${sem ? " warn" : ""}">Sem etiqueta <small>${sem}</small></span></div></div>`;
+  }
+  function alternarEtiqueta(k, key, semRedesenho) {
+    const f = fp.ficha, { vs, mud } = idsVar(f);
+    const id = key === "geral" ? "geral" : (vs[key] || {}).id; if (!id) return;
+    const mapa = Object.assign({}, f.fotos_tam || {}); let t = (mapa[k] || []).slice();
+    if (t.includes(id)) t = t.filter(x => x !== id); else t = id === "geral" ? ["geral"] : t.filter(x => x !== "geral").concat(id);
+    if (t.length) mapa[k] = t; else delete mapa[k];
+    const patch = Object.assign({ fotos_tam: mapa }, mud ? { variacoes: vs } : {});
+    semRedesenho ? mudarSemRedesenho(patch) : mudar(patch, true);
+  }
   function ordemFotos(p) {
     const f = p.ficha || {}, tirar = new Set(f.fotos_tirar || []);
     const todas = Array.from({ length: p.n_fotos }, (_, i) => i + 1).filter(k => !tirar.has(k));
@@ -1566,7 +1639,7 @@
     if (p.confirmar) its.push({ k: "duvida", rot: "Dúvida da equipe", ok: duvidaOk(p), val: duvidaOk(p) ? (f.obs || "Resolvida") : p.confirmar, vazio: !duvidaOk(p) });
     return its;
   }
-  const progresso = (p) => { const its = itensFicha(p); return [its.filter(i => i.ok).length + (p.ficha.fotos_ok ? 1 : 0), its.length + 1]; };
+  const progresso = (p) => { const its = itensFicha(p); return [its.filter(i => i.ok).length + (p.ficha.fotos_ok && fotosTamOk(p) ? 1 : 0), its.length + 1]; };
   const progHTML = (p) => { const [a, t] = progresso(p); return `<span>${a} de ${t} conferidos</span><span class="trilho"><i style="width:${a / t * 100}%"></i></span>`; };
   function itemHTML(i, body) {
     const ab = abertos.has(i.k);
@@ -1589,11 +1662,14 @@
         <div class="linha" ${(temPreco(p) && f.preco_acao !== "novo") || temVar(f) ? "hidden" : ""} id="fx-preco"><span>R$</span><input data-campo="preco_novo" inputmode="decimal" value="${esc(f.preco_novo || "")}" placeholder="0,00"></div>
         ${custoHTML(p)}
         <p class="muted" style="margin:4px 0 0;font-size:12.5px"><b style="color:var(--ink);font-weight:500">Tamanhos.</b> Use quando a mesma peça existe em mais de um tamanho. Na loja vira um anúncio só, com seletor de tamanho.${temVar(f) ? " Com tamanhos, vale o preço de cada um." : ""}</p>
-        <div id="fx-var" style="display:grid;gap:8px">${(f.variacoes || []).map((v, i) => `<div class="var-item" style="border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:6px">
-          <div class="linha"><input data-vi="${i}" data-vk="nome" value="${esc(v.nome || "")}" placeholder="Tamanho (P, M, G ou 24 cm)"><input data-vi="${i}" data-vk="preco" inputmode="decimal" value="${esc(v.preco || "")}" placeholder="Preço R$"></div>
-          <div class="linha"><input data-vi="${i}" data-vk="medidas" value="${esc(v.medidas || "")}" placeholder="Medidas"><input data-vi="${i}" data-vk="estoque" inputmode="numeric" value="${esc(v.estoque ?? "")}" placeholder="Estoque"><input data-vi="${i}" data-vk="sku" value="${esc(v.sku || "")}" placeholder="SKU"></div>
-          <textarea data-vi="${i}" data-vk="descricao" style="min-height:60px" placeholder="Descrição deste tamanho">${esc(v.descricao || "")}</textarea>
-          <button type="button" class="btn" data-vdel="${i}" style="justify-self:start">Remover este tamanho</button></div>`).join("")}</div>
+        <div id="fx-var" class="vcards">${(f.variacoes || []).map((v, i) => { const fts = fotosDoTam(p, v.id), ab = varAbertos.has(i);
+          return `<div class="vcard${ab ? " aberto" : ""}"><div class="vcab"><b>${esc(nomeVar(v, i))}</b><span>${vz(v.preco) ? `<span class="pendtxt">sem preço</span>` : "R$ " + esc(v.preco)}</span>${v.sku ? `<span class="muted vsku">SKU ${esc(v.sku)}</span>` : ""}
+            <span class="vcnt${fts.length ? "" : " zero"}">${fts.length ? fts.length + " foto" + (fts.length > 1 ? "s" : "") : "sem foto"}</span><button type="button" class="fx-editar" data-vedit="${i}">${ab ? "Fechar" : "Editar"}</button></div>
+            <div class="vfaixa">${fts.length ? fts.map((k, j) => `<button type="button" data-vfoto="${k}" aria-label="Foto deste tamanho">${tile(p.peca, n, k)}${j === 0 ? `<span class="vmain">principal</span>` : ""}</button>`).join("") : `<span class="muted" style="font-size:12.5px">Etiquete as fotos deste tamanho no bloco de fotos.</span>`}</div>
+            <div class="vcampos"><div class="linha"><input data-vi="${i}" data-vk="nome" value="${esc(v.nome || "")}" placeholder="Tamanho (P, M, G ou 24 cm)"><input data-vi="${i}" data-vk="preco" inputmode="decimal" value="${esc(v.preco || "")}" placeholder="Preço R$"></div>
+            <div class="linha"><input data-vi="${i}" data-vk="medidas" value="${esc(v.medidas || "")}" placeholder="Medidas"><input data-vi="${i}" data-vk="estoque" inputmode="numeric" value="${esc(v.estoque ?? "")}" placeholder="Estoque"><input data-vi="${i}" data-vk="sku" value="${esc(v.sku || "")}" placeholder="SKU"></div>
+            <textarea data-vi="${i}" data-vk="descricao" style="min-height:60px" placeholder="Descrição deste tamanho">${esc(v.descricao || "")}</textarea>
+            <button type="button" class="btn" data-vdel="${i}" style="justify-self:start">Remover este tamanho</button></div></div>`; }).join("")}</div>
         <button type="button" class="btn" id="fx-var-add" style="justify-self:start">+ Adicionar tamanho</button>`,
       vende: `${opc("vende", [["unidade", "Unidade"], ["par", "Par"], ["jogo", "Jogo"]], f.vende)}
         <div class="linha" ${f.vende === "jogo" ? "" : "hidden"} id="fx-jogo"><span>Jogo com</span><input data-campo="jogo_qtd" inputmode="numeric" value="${esc(f.jogo_qtd || "")}"><span>peças</span></div>
@@ -1614,10 +1690,12 @@
         <span class="selo ${p.status}">${ST[p.status]}</span><span class="fx-prog" id="fx-prog">${progHTML(p)}</span><span class="salvo-cab" id="fx-salvo" style="opacity:0">Salvo</span></div>
       ${unificada(p) ? `<div class="confirmar-box"><b>Unificada</b>Esta ficha virou a variação de tamanho da ficha ${pad(f.unificada_em)}. Ela não aparece mais nas pendências nem na exportação, e fica guardada até alguém confirmar a exclusão.</div>` : ""}
       <div class="fx-grid">
-        <div class="bloco fx-fotos"><div class="rot"><span>Fotos no site (${ordem.length})</span>${feito(f.fotos_ok)}</div>
+        <div class="bloco fx-fotos"><div class="rot"><span>Fotos no site (${ordem.length})</span>${feito(f.fotos_ok && fotosTamOk(p))}</div>
+          ${etqHTML(p, ordem)}
           ${ordem.length ? `<button type="button" class="fx-capa" data-k="${ordem[0]}" aria-label="Ampliar a capa">${tile(p.peca, n, ordem[0])}</button>` : ""}
           <p class="dica-fotos">Arraste as fotos para mudar a ordem. A primeira é a capa. Toque numa foto para ampliar.</p>
-          <div class="grade-fotos" id="fx-grade">${ordem.map((k, i) => `<button type="button" data-k="${k}" class="${i === 0 ? "capa" : ""}" aria-label="Foto ${i + 1}${i === 0 ? ", capa" : ""}">${tile(p.peca, n, k)}<span class="n">${i + 1}</span></button>`).join("")}</div>
+          <div class="grade-fotos${etqSel !== null ? " etiquetando" : ""}" id="fx-grade">${ordem.map((k, i) => { const cur = etqSel === null ? null : idEtq(f, etqSel), on = !!cur && tagsFoto(f, k).includes(cur), sl = temVar(f) ? seloFoto(f, k) : "";
+            return `<button type="button" data-k="${k}" class="${i === 0 ? "capa" : ""}${on ? " etq-on" : ""}" aria-label="Foto ${i + 1}${i === 0 ? ", capa" : ""}${sl ? ", " + esc(sl) : ""}">${tile(p.peca, n, k)}${temVar(f) ? (sl ? `<span class="selo-f${on ? " sel" : ""}">${esc(sl)}</span>` : `<span class="ponto-f" title="Sem etiqueta"></span>`) : ""}${on ? `<span class="chk-f">✓</span>` : ""}<span class="n">${i + 1}</span></button>`; }).join("")}</div>
           ${tirar.size ? `<details class="lixeira" ${lixeiraAberta ? "open" : ""}><summary>Lixeira · ${tirar.size} foto${tirar.size > 1 ? "s" : ""} fora do site</summary>
             <p class="faltam" style="margin:8px 0">Toque numa foto para trazer de volta. Ela volta no fim da ordem.</p>
             <div class="grade-fotos" id="fx-lixo">${[...tirar].sort((a, c) => a - c).map(k => `<button type="button" data-r="${k}" aria-label="Recuperar foto">${tile(p.peca, n, k)}<span class="volta">↺ Recuperar</span></button>`).join("")}</div>
@@ -1682,7 +1760,7 @@
       vs[+el.dataset.vi][el.dataset.vk] = el.value; mudar({ variacoes: vs }, false); });
     fv.addEventListener("click", (e) => { const b = e.target.closest("[data-vdel]"); if (!b) return; const vs = (fp.ficha.variacoes || []).map(v => ({ ...v })); const v = vs[+b.dataset.vdel];
       if (!confirm(`Remover o tamanho ${v.nome || ""}?`)) return; vs.splice(+b.dataset.vdel, 1); mudar({ variacoes: vs }, true); });
-    $("fx-var-add").onclick = () => { const vs = (fp.ficha.variacoes || []).map(v => ({ ...v })); vs.push({ nome: "", preco: "", medidas: "", estoque: "1", sku: "", descricao: "" }); mudar({ variacoes: vs }, true); };
+    $("fx-var-add").onclick = () => { const vs = (fp.ficha.variacoes || []).map(v => ({ ...v })); vs.push({ id: novoIdVar(vs.length), nome: "", preco: "", medidas: "", estoque: "1", sku: "", descricao: "" }); varAbertos.add(vs.length - 1); mudar({ variacoes: vs }, true); };
     $("fx-nome").addEventListener("input", () => mudar(nomePatch(), false));
     if ($("fx-nome-ok")) $("fx-nome-ok").onclick = () => mudar(nomePatch(), true);
     $("fx-texto").addEventListener("input", () => mudar(textoPatch(), false));
@@ -1690,9 +1768,14 @@
     $("fx-caixa").onclick = (e) => { const b = e.target.closest("button[data-cx]"); if (!b) return; const k = b.dataset.cx;
       mudar(CAIXAS[k] ? { caixa: k, caixa_c: String(CAIXAS[k].c), caixa_l: String(CAIXAS[k].l), caixa_a: String(CAIXAS[k].a) } : { caixa: "outra" }, true); };
     corpo.querySelectorAll("[data-usar]").forEach(b => b.onclick = () => mudar(temPreco(fp) ? { preco_acao: "novo", preco_novo: b.dataset.usar } : { preco_novo: b.dataset.usar }, true));
-    $("fx-grade").onclick = (e) => { if (arrastou) return; const b = e.target.closest("button[data-k]"); if (b) abrirVisor(Number(b.dataset.k)); };
+    $("fx-grade").onclick = (e) => { if (arrastou) return; const b = e.target.closest("button[data-k]"); if (!b) return;
+      if (etqSel !== null) alternarEtiqueta(Number(b.dataset.k), etqSel); else abrirVisor(Number(b.dataset.k)); };
+    corpo.querySelectorAll("[data-etq]").forEach(b => b.onclick = () => { const key = b.dataset.etq === "geral" ? "geral" : Number(b.dataset.etq); etqSel = String(etqSel) === String(key) ? null : key; redesenhar(); });
+    if ($("etq-fim")) $("etq-fim").onclick = () => { etqSel = null; redesenhar(); };
+    corpo.querySelectorAll("[data-vedit]").forEach(b => b.onclick = () => { const i = Number(b.dataset.vedit); varAbertos.has(i) ? varAbertos.delete(i) : varAbertos.add(i); redesenhar(); });
+    corpo.querySelectorAll("[data-vfoto]").forEach(b => b.onclick = () => abrirVisor(Number(b.dataset.vfoto)));
     corpo.querySelectorAll(".fx-capa").forEach(b => b.onclick = () => abrirVisor(Number(b.dataset.k)));
-    if (window.Sortable) Sortable.create($("fx-grade"), { animation: 160, delay: 160, delayOnTouchOnly: true, forceFallback: true, fallbackTolerance: 5, ghostClass: "arrastando", chosenClass: "escolhida",
+    if (window.Sortable) Sortable.create($("fx-grade"), { disabled: etqSel !== null, animation: 160, delay: 160, delayOnTouchOnly: true, forceFallback: true, fallbackTolerance: 5, ghostClass: "arrastando", chosenClass: "escolhida",
       onStart: () => { arrastou = true; },
       onEnd: () => { setTimeout(() => { arrastou = false; }, 60); const nova = [...$("fx-grade").querySelectorAll("button[data-k]")].map(b => Number(b.dataset.k));
         if (nova.join() !== ordemFotos(fp).join()) mudar({ ordem: nova, capa: nova[0] }, true); } });
@@ -1761,7 +1844,7 @@
     const { data } = await sb.from("catalogo_historico").select("mudanca,status,por,em").eq("peca", alvo.peca).order("em", { ascending: false }).limit(8);
     if (fp !== alvo) return; histCache = data || []; carregarHistoricoCache();
   }
-  const NOMES = { fotos_ok: "fotos", fotos_tirar: "fotos", capa: "capa", ordem: "ordem das fotos", nome_acao: "nome", nome_novo: "nome", fornecedor: "fornecedor", fornecedor_nome: "fornecedor", fornecedor_codigo: "fornecedor", variacoes: "variações", unificada_em: "unificação", preco_acao: "preço", preco_novo: "preço", vende: "como vende", jogo_qtd: "como vende", estoque: "estoque", peso: "peso", caixa: "caixa", caixa_c: "caixa", caixa_l: "caixa", caixa_a: "caixa", texto_acao: "texto", texto_correcao: "texto", ncm: "NCM", obs: "observações" };
+  const NOMES = { fotos_ok: "fotos", fotos_tirar: "fotos", fotos_tam: "fotos por tamanho", capa: "capa", ordem: "ordem das fotos", nome_acao: "nome", nome_novo: "nome", fornecedor: "fornecedor", fornecedor_nome: "fornecedor", fornecedor_codigo: "fornecedor", variacoes: "variações", unificada_em: "unificação", preco_acao: "preço", preco_novo: "preço", vende: "como vende", jogo_qtd: "como vende", estoque: "estoque", peso: "peso", caixa: "caixa", caixa_c: "caixa", caixa_l: "caixa", caixa_a: "caixa", texto_acao: "texto", texto_correcao: "texto", ncm: "NCM", obs: "observações" };
   function carregarHistoricoCache() {
     const h = $("fx-hist"); if (!h) return;
     h.innerHTML = histCache.length ? `<span class="caps">Histórico</span>` + histCache.map(x => {
@@ -1781,9 +1864,14 @@
     const t = $("visor-tirar"); t.setAttribute("aria-pressed", tirar.has(vk)); t.textContent = tirar.has(vk) ? "Manter esta foto" : "Tirar esta foto";
     const c = $("visor-capa"); c.setAttribute("aria-pressed", capa === vk); c.textContent = capa === vk ? "É a capa" : "Usar como capa";
     $("visor-ant").disabled = vk <= 1; $("visor-prox").disabled = vk >= n;
+    const vt = $("visor-tam"), fv2 = fp.ficha;
+    if (temVar(fv2) && !tirar.has(vk)) { const t = tagsFoto(fv2, vk); vt.hidden = false;
+      vt.innerHTML = `<p>Esta foto mostra:</p><div>${[["geral", "Geral"], ...fv2.variacoes.map((v, i) => [i, nomeVar(v, i)])].map(([key, nm]) => { const id = idEtq(fv2, key); return `<button type="button" data-vt="${key}" aria-pressed="${!!id && t.includes(id)}">${esc(nm)}</button>`; }).join("")}</div>`; }
+    else vt.hidden = true;
   }
   function fecharVisor(doVoltar) { const aberto = !visor.hidden; if (aberto && doVoltar !== true && history.state && history.state.visor) { voltandoPorCodigo++; history.back(); } visor.hidden = true; const y = painel.scrollTop; desenharFicha(); painel.scrollTop = y; carregarHistoricoCache(); }
   $("visor-fechar").onclick = () => fecharVisor();
+  $("visor-tam").addEventListener("click", e => { const b = e.target.closest("[data-vt]"); if (!b || !fp) return; alternarEtiqueta(vk, b.dataset.vt === "geral" ? "geral" : Number(b.dataset.vt), true); desenharVisor(); });
   $("visor-ant").onclick = () => { if (vk > 1) { vk--; desenharVisor(); } };
   $("visor-prox").onclick = () => { if (vk < fp.n_fotos) { vk++; desenharVisor(); } };
   $("visor-tirar").onclick = () => {
@@ -1814,13 +1902,13 @@
   // ---------- Exportar planilha do catálogo ----------
   $("c-exportar").addEventListener("click", () => {
     const VEN = { unidade: "Unidade", par: "Par", jogo: "Jogo" };
-    const cab = ["Custo (nota)", "Preço markup ×3", "Peça", "Categoria", "Nome original", "Nome de venda", "Fornecedor", "Nome no fornecedor", "Código do fornecedor", "SKU", "Preço no site", "Preço novo", "Como vende", "Peças no jogo", "Estoque online", "Peso kg", "Comprimento cm", "Largura cm", "Altura cm", "Fotos a tirar", "Capa", "Ordem das fotos", "Texto", "Correção do texto", "NCM e origem", "Dúvida", "Resposta e observações", "Situação", "Atualizado por", "Atualizado em", "Variação", "Preço da variação", "Medidas da variação", "Estoque da variação", "SKU da variação", "Descrição da variação"];
+    const cab = ["Custo (nota)", "Preço markup ×3", "Peça", "Categoria", "Nome original", "Nome de venda", "Fornecedor", "Nome no fornecedor", "Código do fornecedor", "SKU", "Preço no site", "Preço novo", "Como vende", "Peças no jogo", "Estoque online", "Peso kg", "Comprimento cm", "Largura cm", "Altura cm", "Fotos a tirar", "Capa", "Ordem das fotos", "Texto", "Correção do texto", "NCM e origem", "Dúvida", "Resposta e observações", "Situação", "Atualizado por", "Atualizado em", "Variação", "Preço da variação", "Medidas da variação", "Estoque da variação", "SKU da variação", "Descrição da variação", "Fotos deste tamanho (posição na ordem)"];
     const cel = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const linhas = pecas.filter(p => !unificada(p)).flatMap(p => { const f = p.ficha || {};
       const ci = (pode("custos") && p.custo && p.custo.itens) || [];
       const base = [ci.map(i => i.rotulo + ": R$ " + brl(i.custo)).join(" | "), ci.map(i => i.rotulo + ": R$ " + brl(i.preco3)).join(" | "), pad(p.peca), p.categoria, p.nome, f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome, f.fornecedor, f.fornecedor_nome, f.fornecedor_codigo, p.sku, p.preco_site, f.preco_acao === "manter" ? "" : f.preco_novo, VEN[f.vende] || "", f.jogo_qtd, f.estoque, f.peso, f.caixa_c, f.caixa_l, f.caixa_a,
         (f.fotos_tirar || []).join(", "), f.capa || 1, ordemFotos(p).join(", "), f.texto_acao === "corrigir" ? "Corrigir" : f.texto_acao === "aprovado" ? "Aprovado" : "", f.texto_correcao, f.ncm, p.confirmar, f.obs, ST[p.status], quem(p.atualizado_por), quando(p.atualizado_em)];
-      return (temVar(f) ? f.variacoes : [null]).map(v => [...base, ...(v ? [v.nome, v.preco, v.medidas, v.estoque, v.sku, v.descricao] : ["", "", "", "", "", ""])].map(cel).join(";")); });
+      return (temVar(f) ? f.variacoes : [null]).map(v => [...base, ...(v ? [v.nome, v.preco, v.medidas, v.estoque, v.sku, v.descricao, fotosTamTexto(p, v)] : ["", "", "", "", "", "", ""])].map(cel).join(";")); });
     const csv = "﻿" + [cab.map(cel).join(";"), ...linhas].join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = `catalogo-viva-objetos-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
