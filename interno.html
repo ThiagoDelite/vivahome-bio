@@ -1166,9 +1166,9 @@
       </div>
 
       <div class="bloco"><div class="rot"><span>Texto do anúncio</span>${feito(!falta.includes("texto"))}</div>
-        <p style="margin:0;font-size:14px">${esc(p.texto)}</p>
-        ${opc("texto_acao", [["aprovado", "Aprovado"], ["corrigir", "Corrigir"]], f.texto_acao)}
-        <textarea data-campo="texto_correcao" placeholder="Como o texto deve ficar" ${f.texto_acao === "corrigir" ? "" : "hidden"}>${esc(f.texto_correcao || "")}</textarea></div>
+        <textarea id="fx-texto" style="min-height:140px" placeholder="Texto que aparece no anúncio">${esc(f.texto_acao === "corrigir" && f.texto_correcao ? f.texto_correcao : (/^Anúncio ainda não criado/.test(p.texto || "") ? "" : p.texto || ""))}</textarea>
+        <div class="linha" style="justify-content:space-between;flex-wrap:wrap"><span style="font-size:12px;white-space:normal">${f.texto_acao === "corrigir" && f.texto_correcao ? "Texto editado. O texto original continua guardado no cadastro." : "Edite o texto acima se quiser mudar."}</span>
+          ${f.texto_acao ? "" : `<button type="button" class="btn" id="fx-texto-ok">Aprovar texto</button>`}</div></div>
 
       <div class="bloco"><div class="rot"><span>NCM e origem · preenchido pelo contador</span></div>
         <input class="solto" data-campo="ncm" value="${esc(f.ncm || "")}" placeholder="Ex.: 7013.99.00 · nacional"></div>
@@ -1203,6 +1203,9 @@
     const nomePatch = () => { const v = $("fx-nome").value.trim(); return v && v !== fp.nome ? { nome_acao: "trocar", nome_novo: v } : { nome_acao: "manter", nome_novo: "" }; };
     $("fx-nome").addEventListener("input", () => mudar(nomePatch(), false));
     if ($("fx-nome-ok")) $("fx-nome-ok").onclick = () => mudar(nomePatch(), true);
+    const textoPatch = () => { const v = $("fx-texto").value.trim(); return v && v !== (fp.texto || "").trim() ? { texto_acao: "corrigir", texto_correcao: v } : { texto_acao: v ? "aprovado" : "", texto_correcao: "" }; };
+    $("fx-texto").addEventListener("input", () => mudar(textoPatch(), false));
+    if ($("fx-texto-ok")) $("fx-texto-ok").onclick = () => { const pt = textoPatch(); if (!pt.texto_acao) return; mudar(pt, true); };
     $("fx-caixa").onclick = (e) => { const b = e.target.closest("button[data-cx]"); if (!b) return; const k = b.dataset.cx;
       mudar(CAIXAS[k] ? { caixa: k, caixa_c: String(CAIXAS[k].c), caixa_l: String(CAIXAS[k].l), caixa_a: String(CAIXAS[k].a) } : { caixa: "outra" }, true); };
     corpo.querySelectorAll("[data-usar]").forEach(b => b.onclick = () => mudar(temPreco(fp) ? { preco_acao: "novo", preco_novo: b.dataset.usar } : { preco_novo: b.dataset.usar }, true));
