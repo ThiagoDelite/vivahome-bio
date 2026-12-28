@@ -821,7 +821,7 @@
   const FILTROS = [["todas", "Todas"], ["pendente", "Pendentes"], ["andamento", "Em andamento"], ["duvida", "Com dúvida"], ["revisada", "Revisadas"], ["na_loja", "Na loja"]];
   let pecas = [], decisoes = [], cFiltro = "todas", cTermo = "", cCat = "", cCarregou = false;
   const pad = (n) => String(n).padStart(2, "0");
-  const fotoURL = (p) => `/catalogo/peca-${pad(p)}.jpg?v=9`;
+  const fotoURL = (p) => `/catalogo/peca-${pad(p)}.jpg?v=10`;
   const tile = (p, n, k) => `<span class="ftile" style="background-image:url('${fotoURL(p)}');background-size:${n * 100}% 100%;background-position:${n > 1 ? ((k - 1) / (n - 1)) * 100 : 0}% 0"></span>`;
   const quem = (email) => { const u = String(email || "").split("@")[0]; return u ? u.split(/[._-]/).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(" ") : "—"; };
   const quando = (iso) => iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
