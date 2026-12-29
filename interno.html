@@ -785,7 +785,7 @@
         <option value="colecao">Por coleção (semelhantes juntas)</option><option value="num">Número crescente</option><option value="num-desc">Número decrescente</option>
         <option value="az">Nome de A a Z</option><option value="za">Nome de Z a A</option>
         <option value="novas">Criação: mais novas primeiro</option><option value="antigas">Criação: mais antigas primeiro</option>
-        <option value="alterada">Última alteração</option></select><button type="button" class="btn" id="c-exportar">Exportar</button></div>
+        <option value="alterada">Última alteração</option></select><button type="button" class="btn" id="c-exportar" title="Gera um pacote (.zip) com guia, dados e fotos na ordem para montar a loja">Exportar para a loja</button></div>
       <div id="c-avisos"></div>
       <div class="lista cards-q" id="c-lista"></div>
       <div class="vazio" id="c-vazio"><strong>Carregando catálogo</strong><span class="girando"></span></div>
@@ -1951,18 +1951,94 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape" && visor.hidden && !painel.hidden) fecharPainel(); });
 
   // ---------- Exportar planilha do catálogo ----------
-  $("c-exportar").addEventListener("click", () => {
-    const VEN = { unidade: "Unidade", par: "Par", jogo: "Jogo" };
-    const cab = ["Custo (nota)", "Preço markup ×3", "Peça", "Categoria", "Nome original", "Nome de venda", "Fornecedor", "Nome no fornecedor", "Código do fornecedor", "SKU", "Preço no site", "Preço novo", "Como vende", "Peças no jogo", "Estoque online", "Peso kg", "Comprimento cm", "Largura cm", "Altura cm", "Fotos a tirar", "Capa", "Ordem das fotos", "Texto", "Correção do texto", "NCM e origem", "Dúvida", "Resposta e observações", "Situação", "Atualizado por", "Atualizado em", "Variação", "Preço da variação", "Medidas da variação", "Estoque da variação", "SKU da variação", "Descrição da variação", "Fotos deste tamanho (posição na ordem)"];
-    const cel = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const linhas = pecas.filter(p => !unificada(p)).flatMap(p => { const f = p.ficha || {};
-      const ci = (pode("custos") && p.custo && p.custo.itens) || [];
-      const base = [ci.map(i => i.rotulo + ": R$ " + brl(i.custo)).join(" | "), ci.map(i => i.rotulo + ": R$ " + brl(i.preco3)).join(" | "), pad(p.peca), p.categoria, p.nome, f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome, f.fornecedor, f.fornecedor_nome, f.fornecedor_codigo, p.sku, p.preco_site, f.preco_acao === "manter" ? "" : f.preco_novo, VEN[f.vende] || "", f.jogo_qtd, f.estoque, f.peso, f.caixa_c, f.caixa_l, f.caixa_a,
-        (f.fotos_tirar || []).join(", "), f.capa || 1, ordemFotos(p).join(", "), f.texto_acao === "corrigir" ? "Corrigir" : f.texto_acao === "aprovado" ? "Aprovado" : "", f.texto_correcao, f.ncm, p.confirmar, f.obs, ST[p.status], quem(p.atualizado_por), quando(p.atualizado_em)];
-      return (temVar(f) ? f.variacoes : [null]).map(v => [...base, ...(v ? [v.nome, v.preco, v.medidas, v.estoque, v.sku, v.descricao, fotosTamTexto(p, v)] : ["", "", "", "", "", "", ""])].map(cel).join(";")); });
-    const csv = "﻿" + [cab.map(cel).join(";"), ...linhas].join("\r\n");
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = `catalogo-viva-objetos-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  // ---------- Exportar pacote para montar a loja (ZIP: guia + dados + fotos na ordem) ----------
+  const FOTO_ORIGINAL = {"63-1":"A7M00551.jpg","19-6":"A7M00552.jpg","63-3":"A7M00553.jpg","19-8":"A7M00554.jpg","63-5":"A7M00555.jpg","63-6":"A7M00556.jpg","63-7":"A7M00557.jpg","63-8":"A7M00558.jpg","63-9":"A7M00559.jpg","63-10":"A7M00560.jpg","53-1":"A7M00562.jpg","53-2":"A7M00563.jpg","53-3":"A7M00564.jpg","53-4":"A7M00565.jpg","53-5":"A7M00566.jpg","53-6":"A7M00567.jpg","53-7":"A7M00568.jpg","53-8":"A7M00569.jpg","53-9":"A7M00570.jpg","53-10":"A7M00571.jpg","53-11":"A7M00572.jpg","53-12":"A7M00573.jpg","53-13":"A7M00574.jpg","53-14":"A7M00575.jpg","53-15":"A7M00576.jpg","53-16":"A7M00577.jpg","51-5":"A7M00578.jpg","51-6":"A7M00579.jpg","51-7":"A7M00580.jpg","51-8":"A7M00581.jpg","51-9":"A7M00582.jpg","51-10":"A7M00584.jpg","51-11":"A7M00585.jpg","51-12":"A7M00586.jpg","51-13":"A7M00587.jpg","51-14":"A7M00588.jpg","59-1":"A7M00590.jpg","59-2":"A7M00591.jpg","59-3":"A7M00592.jpg","59-4":"A7M00593.jpg","59-5":"A7M00594.jpg","50-1":"A7M00596.jpg","50-2":"A7M00597.jpg","50-3":"A7M00598.jpg","50-4":"A7M00599.jpg","43-1":"A7M00600.jpg","43-2":"A7M00601.jpg","43-3":"A7M00602.jpg","43-4":"A7M00603.jpg","43-5":"A7M00604.jpg","43-6":"A7M00605.jpg","54-14":"A7M00607.jpg","54-15":"A7M00608.jpg","54-16":"A7M00609.jpg","54-17":"A7M00610.jpg","55-15":"A7M00611.jpg","55-16":"A7M00612.jpg","55-17":"A7M00613.jpg","55-18":"A7M00614.jpg","2-14":"A7M00615.jpg","2-15":"A7M00616.jpg","2-16":"A7M00617.jpg","2-17":"A7M00618.jpg","2-18":"A7M00619.jpg","2-19":"A7M00620.jpg","2-20":"A7M00621.jpg","1-1":"A7M00622.jpg","1-2":"A7M00623.jpg","1-3":"A7M00624.jpg","62-1":"A7M00625.jpg","62-2":"A7M00626.jpg","62-3":"A7M00627.jpg","62-4":"A7M00628.jpg","61-1":"A7M00629.jpg","61-2":"A7M00630.jpg","61-3":"A7M00631.jpg","1-4":"A7M00632.jpg","61-4":"A7M00633.jpg","62-5":"A7M00634.jpg","38-1":"A7M00635.jpg","38-2":"A7M00636.jpg","38-3":"A7M00637.jpg","38-4":"A7M00638.jpg","45-1":"A7M00640.jpg","45-2":"A7M00641.jpg","45-3":"A7M00642.jpg","45-4":"A7M00643.jpg","45-5":"A7M00644.jpg","45-6":"A7M00645.jpg","45-7":"A7M00646.jpg","45-8":"A7M00647.jpg","45-9":"A7M00648.jpg","45-10":"A7M00649.jpg","45-11":"A7M00650.jpg","45-12":"A7M00651.jpg","44-1":"A7M00652.jpg","44-2":"A7M00653.jpg","44-3":"A7M00654.jpg","44-4":"A7M00655.jpg","44-5":"A7M00656.jpg","44-6":"A7M00657.jpg","44-7":"A7M00658.jpg","44-8":"A7M00659.jpg","44-9":"A7M00660.jpg","3-1":"A7M00662.jpg","3-2":"A7M00663.jpg","3-5":"A7M00664.jpg","3-6":"A7M00665.jpg","3-7":"A7M00666.jpg","3-8":"A7M00667.jpg","3-3":"A7M00669.jpg","3-4":"A7M00673.jpg","15-1":"A7M00674.jpg","15-2":"A7M00675.jpg","15-3":"A7M00676.jpg","15-4":"A7M00677.jpg","15-5":"A7M00678.jpg","15-6":"A7M00679.jpg","15-7":"A7M00680.jpg","15-8":"A7M00681.jpg","16-1":"A7M00682.jpg","16-2":"A7M00683.jpg","16-3":"A7M00684.jpg","16-4":"A7M00685.jpg","16-5":"A7M00686.jpg","16-6":"A7M00687.jpg","16-7":"A7M00688.jpg","16-8":"A7M00689.jpg","16-9":"A7M00690.jpg","16-10":"A7M00691.jpg","14-1":"A7M00692.jpg","14-2":"A7M00693.jpg","14-3":"A7M00694.jpg","14-4":"A7M00695.jpg","14-5":"A7M00697.jpg","64-2":"A7M00698.jpg","4-1":"A7M00700.jpg","4-2":"A7M00701.jpg","4-3":"A7M00702.jpg","4-4":"A7M00703.jpg","4-5":"A7M00704.jpg","4-6":"A7M00705.jpg","56-1":"A7M00706.jpg","56-2":"A7M00707.jpg","56-3":"A7M00708.jpg","56-4":"A7M00709.jpg","56-5":"A7M00710.jpg","56-6":"A7M00711.jpg","57-1":"A7M00712.jpg","4-26":"A7M00713.jpg","4-27":"A7M00714.jpg","4-28":"A7M00715.jpg","4-29":"A7M00716.jpg","4-30":"A7M00717.jpg","57-7":"A7M00718.jpg","58-1":"A7M00719.jpg","4-34":"A7M00720.jpg","58-3":"A7M00721.jpg","58-4":"A7M00722.jpg","4-37":"A7M00723.jpg","4-32":"A7M00724.jpg","58-7":"A7M00725.jpg","57-10":"A7M00726.jpg","57-11":"A7M00727.jpg","4-11":"A7M00728.jpg","57-13":"A7M00729.jpg","57-14":"A7M00730.jpg","11-1":"A7M00731.jpg","11-2":"A7M00732.jpg","11-3":"A7M00733.jpg","11-4":"A7M00734.jpg","17-1":"A7M00735.jpg","17-2":"A7M00736.jpg","17-3":"A7M00737.jpg","23-4":"A7M00738.jpg","23-5":"A7M00739.jpg","23-6":"A7M00740.jpg","23-7":"A7M00741.jpg","23-8":"A7M00742.jpg","23-9":"A7M00743.jpg","23-10":"A7M00744.jpg","23-11":"A7M00745.jpg","65-1":"A7M00746.jpg","65-2":"A7M00747.jpg","65-3":"A7M00748.jpg","65-4":"A7M00749.jpg","65-5":"A7M00750.jpg","65-6":"A7M00751.jpg","49-4":"A7M00752.jpg","49-5":"A7M00753.jpg","49-6":"A7M00754.jpg","49-7":"A7M00755.jpg","49-8":"A7M00757.jpg","49-9":"A7M00758.jpg","49-10":"A7M00759.jpg","49-11":"A7M00760.jpg","49-12":"A7M00761.jpg","49-13":"A7M00762.jpg","49-14":"A7M00763.jpg","49-15":"A7M00764.jpg","49-16":"A7M00765.jpg","49-17":"A7M00766.jpg","49-18":"A7M00767.jpg","49-19":"A7M00768.jpg","49-20":"A7M00769.jpg","49-21":"A7M00770.jpg"};
+  const numBR = (v) => { if (v === undefined || v === null) return null; const m = String(v).replace(/[^\d,.-]/g, ""); if (!m) return null;
+    const n = Number(m.includes(",") ? m.replace(/\./g, "").replace(",", ".") : m); return isFinite(n) ? n : null; };
+  const slug = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
+  function carregarScript(src) { return new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const sc = document.createElement("script"); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); }
+  function carregarImg(src) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }); }
+  function precoFinal(p) { const f = p.ficha || {};
+    if (f.preco_acao === "manter" && temPreco(p)) return { valor: numBR(p.preco_site), texto: p.preco_site };
+    if (!vz(f.preco_novo)) return { valor: numBR(f.preco_novo), texto: "R$ " + f.preco_novo };
+    return temPreco(p) ? { valor: numBR(p.preco_site), texto: p.preco_site + " (preço atual, não confirmado)" } : { valor: null, texto: "" }; }
+  function textoFinal(p) { const f = p.ficha || {}; if (f.texto_acao === "corrigir" && f.texto_correcao) return f.texto_correcao; return /^Anúncio ainda não criado/.test(p.texto || "") ? "" : (p.texto || ""); }
+  $("c-exportar").addEventListener("click", async () => {
+    const bt = $("c-exportar"), txt0 = bt.textContent; bt.disabled = true;
+    try {
+      bt.textContent = "Preparando…";
+      await carregarScript("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js");
+      const zip = new JSZip(), hoje = new Date().toISOString().slice(0, 10);
+      const lista = pecas.filter(p => !unificada(p));
+      const VEN = { unidade: "Unidade", par: "Par", jogo: "Jogo" };
+      const produtos = []; let feitas = 0, totalFotos = 0;
+      for (const p of lista) {
+        bt.textContent = `Gerando ${++feitas} de ${lista.length}…`;
+        const f = p.ficha || {}, ordem = ordemFotos(p), pasta = `imagens/${pad(p.peca)}-${slug(nomeP(p))}`;
+        const img = await carregarImg(fotoURL(p.peca)), larg = 293, alt = img.naturalHeight || 520;
+        const fotos = [];
+        for (let i = 0; i < ordem.length; i++) {
+          const k = ordem[i], cv = document.createElement("canvas"); cv.width = larg; cv.height = alt;
+          cv.getContext("2d").drawImage(img, (k - 1) * larg, 0, larg, alt, 0, 0, larg, alt);
+          const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.92));
+          const nome = `${String(i + 1).padStart(2, "0")}${i === 0 ? "-capa" : ""}.jpg`;
+          zip.file(`${pasta}/${nome}`, blob); totalFotos++;
+          const tags = tagsFoto(f, k).map(id => id === "geral" ? "Geral" : (() => { const j = (f.variacoes || []).findIndex(v => v.id === id); return j < 0 ? null : nomeVar(f.variacoes[j], j); })()).filter(Boolean);
+          fotos.push({ ordem: i + 1, capa: i === 0, arquivo: `${pasta}/${nome}`, arquivo_original: FOTO_ORIGINAL[p.peca + "-" + k] || null, tamanhos: tags });
+        }
+        const pr = precoFinal(p), falta = faltam(p);
+        const variacoes = temVar(f) ? f.variacoes.map((v, i) => { const fts = fotos.filter(ft => ft.tamanhos.includes(nomeVar(v, i)));
+          return { nome: nomeVar(v, i), preco: numBR(v.preco), estoque: numBR(v.estoque), sku: v.sku || "", medidas: v.medidas || "", descricao: v.descricao || "",
+            foto_principal: fts[0] ? fts[0].arquivo : null, fotos: fts.map(ft => ft.arquivo) }; }) : [];
+        produtos.push({
+          codigo: pad(p.peca), colecao: colecaoDe(p), categoria: p.categoria, nome: nomeP(p), sku: /sem/i.test(p.sku || "") ? "" : (p.sku || ""),
+          preco: temVar(f) ? null : pr.valor, preco_texto: temVar(f) ? "ver variações" : pr.texto,
+          estoque: numBR(f.estoque), como_vende: VEN[f.vende] || "", pecas_no_jogo: f.vende === "jogo" ? numBR(f.jogo_qtd) : null,
+          descricao: textoFinal(p),
+          frete: { peso_kg: numBR(f.peso), comprimento_cm: numBR(f.caixa_c), largura_cm: numBR(f.caixa_l), altura_cm: numBR(f.caixa_a), caixa: f.caixa || "" },
+          ncm: f.ncm || "", situacao: ST[p.status] || p.status, pronto_para_publicar: !falta.length, pendencias: falta,
+          fotos, variacoes });
+      }
+      const prontos = produtos.filter(x => x.pronto_para_publicar).length;
+      const guia = `# Catálogo Vivá Objetos para montar a loja online
+
+Gerado em ${hoje} pela área interna da Vivá Home. ${produtos.length} produtos e ${totalFotos} fotos. ${prontos} produtos estão prontos para publicar; os outros têm pendências listadas.
+
+## O que tem neste pacote
+- \`produtos.json\`: os dados de cada produto (fonte principal, use este arquivo).
+- \`imagens/\`: uma pasta por produto, com as fotos já na ordem do anúncio. \`01-capa.jpg\` é sempre a capa, depois \`02.jpg\`, \`03.jpg\`...
+- Este guia.
+
+## Como montar cada produto
+1. **Nome**: campo \`nome\`. **Descrição**: campo \`descricao\` (use o texto como está, sem inventar informações).
+2. **Preço**: campo \`preco\` em reais (número). Se for \`null\`, não publique o produto: deixe como rascunho/oculto.
+3. **Estoque**: campo \`estoque\`. **SKU**: campo \`sku\` (vazio = sem SKU).
+4. **Fotos**: suba as fotos na ordem do campo \`fotos\` (campo \`ordem\`). A de \`capa: true\` é a foto principal.
+   - \`arquivo_original\` indica o arquivo em alta resolução da sessão de fotos (pasta "ECOMMERCE - 02", ex.: A7M00551.jpg). Quando existir e você tiver acesso a ele, prefira o original no lugar do arquivo deste pacote, mantendo a mesma ordem. As fotos do pacote são cópias de conferência, em resolução menor.
+5. **Variações (tamanhos)**: se \`variacoes\` não estiver vazio, crie um produto com variação de tamanho. Cada variação tem nome, preço, estoque, SKU, medidas e descrição próprios. A \`foto_principal\` da variação é a imagem vinculada a ela.
+   - O campo \`tamanhos\` de cada foto diz qual tamanho aparece nela ("Geral" = vários tamanhos juntos).
+6. **Frete**: \`frete.peso_kg\` (já embalado) e as medidas da caixa em cm (\`comprimento_cm\`, \`largura_cm\`, \`altura_cm\`).
+7. **Categoria**: campo \`categoria\`. **Coleção**: campo \`colecao\` (útil para agrupar produtos semelhantes ou criar coleções na loja).
+8. **Pendências**: se \`pronto_para_publicar\` for \`false\`, crie o produto como rascunho/oculto e liste as \`pendencias\` no fim, para a equipe resolver.
+
+## Regras
+- Não invente preço, medida, peso ou material. Se faltar, deixe em branco e avise.
+- Mantenha a ordem das fotos e a capa.
+- O campo \`codigo\` é o número interno da peça na Vivá Home; use-o para referência ao reportar problemas.
+
+## Resumo
+| Código | Produto | Preço | Fotos | Pronto |
+|---|---|---|---|---|
+${produtos.map(x => `| ${x.codigo} | ${x.nome.replace(/\|/g, "/")} | ${x.preco_texto || "sem preço"} | ${x.fotos.length} | ${x.pronto_para_publicar ? "sim" : "não: " + x.pendencias.join(", ")} |`).join("\n")}
+`;
+      zip.file("LEIA-ME.md", guia);
+      zip.file("produtos.json", JSON.stringify({ loja: "Vivá Objetos (Vivá Home)", gerado_em: hoje, moeda: "BRL", total_produtos: produtos.length, produtos }, null, 2));
+      bt.textContent = "Compactando…";
+      const out = await zip.generateAsync({ type: "blob" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(out); a.download = `viva-objetos-loja-${hoje}.zip`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    } catch (e) { alert("Não foi possível gerar o pacote. Verifique a internet e tente de novo."); }
+    finally { bt.disabled = false; bt.textContent = txt0; }
   });
 
   // =================== LEADS DO SITE ===================
