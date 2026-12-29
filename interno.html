@@ -664,6 +664,11 @@
   .card-cat.card-q h3 { font-size: 13.5px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .cq-preco { font-size: 12.5px; color: var(--ink); font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .card-cat.card-q .falta-linha { font-size: 11.5px; line-height: 1.3; }
+
+  .cq-grupo { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; padding: 14px 2px 2px; border-bottom: 1px solid var(--line); }
+  .cq-grupo:first-child { padding-top: 0; }
+  .cq-grupo span { font-size: 15px; font-weight: 500; }
+  .cq-grupo small { font-size: 12.5px; color: var(--muted); }
   /* Botão de tema */
   .btn-tema .ic-sol { display: none; }
   .btn-tema[aria-pressed="true"] .ic-sol { display: block; }
@@ -777,7 +782,7 @@
         <button type="button" class="dd-limpar" id="dd-limpar" hidden>Limpar filtros</button>
       </div>
       <div class="filtros"><select id="c-cat" aria-label="Categoria"></select><select id="c-ord" aria-label="Ordenar">
-        <option value="num">Número crescente</option><option value="num-desc">Número decrescente</option>
+        <option value="colecao">Por coleção (semelhantes juntas)</option><option value="num">Número crescente</option><option value="num-desc">Número decrescente</option>
         <option value="az">Nome de A a Z</option><option value="za">Nome de Z a A</option>
         <option value="novas">Criação: mais novas primeiro</option><option value="antigas">Criação: mais antigas primeiro</option>
         <option value="alterada">Última alteração</option></select><button type="button" class="btn" id="c-exportar">Exportar</button></div>
@@ -1456,14 +1461,36 @@
     }, 800);
   });
 
-  let cOrd = "num"; try { cOrd = localStorage.getItem("vh-ordem") || "num"; } catch (e) {}
+  let cOrd = "colecao"; try { cOrd = localStorage.getItem("vh-ordem2") || "colecao"; } catch (e) {}
+  const COLECOES = [
+    ["Garrafas cônicas com tampa dosadora", [1, 2, 54, 55, 61, 62]],
+    ["Vasos de cristal soprado", [5, 10, 6, 14, 64, 7, 11, 17]],
+    ["Vasos de vidro", [3, 16, 15, 12, 13]],
+    ["Esculturas de meninos e figuras", [21, 8, 22, 20]],
+    ["Pedras com insetos dourados", [23, 65, 24]],
+    ["Cogumelos", [4, 56, 57, 58, 19, 63, 43]],
+    ["Esculturas de animais", [18]],
+    ["Mesa posta · pontos dourados", [25, 26, 37]],
+    ["Mesa posta · borda e haste douradas", [27, 32]],
+    ["Mesa posta · base esfera de madeira", [29, 34, 35, 28]],
+    ["Mesa posta · madeira torneada e cone", [30, 33]],
+    ["Mesa posta · canelados", [31, 36]],
+    ["Mesa posta · bomboniere", [38]],
+    ["Centros de mesa e bowls", [39, 40, 41, 42, 44, 45]],
+    ["Madeira com cristal, pirita e dourado", [49, 50, 59, 51, 52]],
+    ["Caixas decorativas", [47, 48, 53]],
+    ["Objetos de mesa", [46]]
+  ];
+  const COL_POS = {}, COL_NOME = {}; COLECOES.forEach(([nm, ids], g) => ids.forEach((id, i) => { COL_POS[id] = g * 100 + i; COL_NOME[id] = nm; }));
+  const colecaoDe = (p) => COL_NOME[p.peca] || "Outras peças";
   // Os números das fichas seguem a ordem em que foram criadas: número maior = ficha mais nova
   function ordenarPecas() {
     const nm = (p) => { const f = p.ficha || {}; return (f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome) || ""; };
     const cmpNome = (a, b) => nm(a).localeCompare(nm(b), "pt-BR", { sensitivity: "base", numeric: true }) || a.peca - b.peca;
     const tempo = (p) => p.atualizado_em ? Date.parse(p.atualizado_em) : 0;
     const F = { num: (a, b) => a.peca - b.peca, "num-desc": (a, b) => b.peca - a.peca, az: cmpNome, za: (a, b) => -cmpNome(a, b),
-      novas: (a, b) => b.peca - a.peca, antigas: (a, b) => a.peca - b.peca, alterada: (a, b) => tempo(b) - tempo(a) || a.peca - b.peca };
+      novas: (a, b) => b.peca - a.peca, antigas: (a, b) => a.peca - b.peca, alterada: (a, b) => tempo(b) - tempo(a) || a.peca - b.peca,
+      colecao: (a, b) => (COL_POS[a.peca] ?? 99999) - (COL_POS[b.peca] ?? 99999) || a.peca - b.peca };
     pecas.sort(F[cOrd] || F.num);
   }
   function renderCatalogo() {
@@ -1484,12 +1511,14 @@
     $("dd-limpar").hidden = cFiltro === "todas" && !cFalta;
     const lista = pecas.filter(p => passa(p, cFiltro)).filter(p => !cFalta || falta(p, cFalta)).filter(p => !cCat || p.categoria === cCat)
       .filter(p => !t || norm([pad(p.peca), p.peca, p.nome, p.sku, p.ficha && p.ficha.nome_novo].join(" ")).includes(t));
+    let grupoAnt = null;
     $("c-lista").innerHTML = lista.map(p => {
+      let cabG = ""; if (cOrd === "colecao") { const g = colecaoDe(p); if (g !== grupoAnt) { const qt = lista.filter(x => colecaoDe(x) === g).length; cabG = `<div class="cq-grupo"><span>${esc(g)}</span><small>${qt} ${qt > 1 ? "peças" : "peça"}</small></div>`; grupoAnt = g; } }
       const f = p.ficha || {}, capa = Number(f.capa) || 1;
       const preco = unificada(p) ? "Unificada na ficha " + pad(f.unificada_em) : temVar(f) ? f.variacoes.length + " tamanhos · " + f.variacoes.map(v => (v.nome || "?") + " " + (v.preco ? "R$ " + v.preco : "sem preço")).join(" · ")
         : f.preco_acao === "novo" || (!temPreco(p) && f.preco_novo) ? (f.preco_novo ? "R$ " + f.preco_novo : "") : p.preco_site;
       const cq = ordemFotos(p)[0] || capa, nn = p.n_fotos;
-      return `<button type="button" class="card-cat card-q" data-p="${p.peca}">
+      return cabG + `<button type="button" class="card-cat card-q" data-p="${p.peca}">
         <span class="cq-foto" style="background-image:url('${fotoURL(p.peca)}');background-size:${nn * 100}% auto;background-position:${nn > 1 ? ((cq - 1) / (nn - 1)) * 100 : 0}% 50%"><span class="selo ${p.status}">${ST[p.status] || p.status}</span></span>
         <span class="cq-info"><p class="cq-num">${pad(p.peca)} · ${esc(p.categoria)}</p><h3>${!duvidaOk(p) && !fechada(p) ? '<span class="ponto" title="Tem dúvida para confirmar"></span>' : ""}${esc(f.nome_acao === "trocar" && f.nome_novo ? f.nome_novo : p.nome)}</h3><p class="cq-preco">${esc(preco || "sem preço")}</p>${faltasDe(p).length ? `<p class="falta-linha">Falta: ${esc(faltasDe(p).join(", "))}</p>` : ""}</span></button>`;
     }).join("");
@@ -1582,7 +1611,7 @@
     i.qtd += b.dataset.mais ? 1 : -1; if (i.qtd <= 0) envItens = envItens.filter(x => x !== i); renderEnvio(); });
   $("c-busca").addEventListener("input", e => { cTermo = e.target.value; renderCatalogo(); });
   $("c-cat").addEventListener("change", e => { cCat = e.target.value; renderCatalogo(); });
-  $("c-ord").addEventListener("change", e => { cOrd = e.target.value; try { localStorage.setItem("vh-ordem", cOrd); } catch (er) {} ordenarPecas(); renderCatalogo(); });
+  $("c-ord").addEventListener("change", e => { cOrd = e.target.value; try { localStorage.setItem("vh-ordem2", cOrd); } catch (er) {} ordenarPecas(); renderCatalogo(); });
   $("c-falta").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { cFalta = b.dataset.k; fecharDD(); renderCatalogo(); } });
   $("v-faltas").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return;
     cFalta = b.dataset.k; cFiltro = "todas"; cCat = ""; cTermo = ""; $("c-busca").value = ""; renderCatalogo(); mostrarArea("catalogo"); window.scrollTo(0, 0); });
