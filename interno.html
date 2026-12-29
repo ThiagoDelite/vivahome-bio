@@ -717,6 +717,11 @@
   .tf-st.fazendo { background: rgba(42,85,168,.13); color: var(--c-azul); }
   .tf-st.feito { background: rgba(47,122,69,.15); color: var(--c-verde); }
   @media (max-width: 600px) { .tf-topo { grid-template-columns: 1fr; } .tf-item { grid-template-columns: 28px minmax(0, 1fr); } .tf-st { grid-column: 2; justify-self: start; } }
+
+  .vt-filtros { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .vt-filtros select { min-height: 34px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); padding: 0 10px; color: var(--ink); font-size: 13px; }
+  .vt-mais { margin: 8px 2px 0; font-size: 13px; color: var(--muted); }
+  .vt-mais .ue-mais { margin: 0; padding: 0; }
   /* Botão de tema */
   .btn-tema .ic-sol { display: none; }
   .btn-tema[aria-pressed="true"] .ic-sol { display: block; }
@@ -788,7 +793,10 @@
       <div class="area-intro"><span class="caps muted">Vivá Objetos · Loja online</span><h1 id="titulo-visao">Controle do e-commerce</h1><p>Andamento da conferência das peças e das decisões que faltam para abrir a loja.</p></div>
       <div id="vt-bloco" hidden>
         <div class="vt-cab"><h2 class="secao">Tarefas mais urgentes <span class="secao-sub" id="vt-sub"></span></h2><button type="button" class="ue-mais" id="vt-todas">Ver todas as tarefas →</button></div>
+        <div class="vt-filtros"><div class="tf-pills" id="vt-dono" role="group" aria-label="Responsável"></div>
+          <select id="vt-prazo" aria-label="Prazo"></select></div>
         <div class="tf-cartao" id="vt-lista"></div>
+        <p class="vt-mais" id="vt-mais" hidden></p>
       </div>
       <div class="gf" id="v-graf">
         <div class="gf-cab">
@@ -2156,6 +2164,10 @@ ${produtos.map(x => `| ${x.codigo} | ${x.nome.replace(/\|/g, "/")} | ${x.preco_t
   const TF_ST = ["A fazer", "Fazendo", "Feito"];
   const tfOrd = (a, b) => String(a.quando || "9").localeCompare(String(b.quando || "9"), "pt-BR", { numeric: true }) || (a.ordem ?? 9999) - (b.ordem ?? 9999) || a.id - b.id;
   const rotQuando = (q) => String(q || "Sem prazo").replace(/^\d+\.\s*/, "");
+  const donoBate = (t, d) => { const x = t.dono || "A definir"; return d === "Todos" || x === d || (x === "Os dois" && (d === "Thiago" || d === "Rafael")); };
+  let vtDono = null, vtPrazo = "";
+  try { const v = JSON.parse(localStorage.getItem("vh-vt") || "{}"); vtDono = v.dono || null; vtPrazo = v.prazo || ""; } catch (e) {}
+  const salvarVt = () => { try { localStorage.setItem("vh-vt", JSON.stringify({ dono: vtDono, prazo: vtPrazo })); } catch (e) {} };
   const tfSt = (st) => st === "Feito" ? "feito" : st === "Fazendo" ? "fazendo" : "afazer";
   async function carregarTarefas() {
     const { data, error } = await sb.from("tarefas").select("*");
@@ -2174,7 +2186,7 @@ ${produtos.map(x => `| ${x.codigo} | ${x.nome.replace(/\|/g, "/")} | ${x.preco_t
   function renderTarefas() {
     const donos = ["Todos", ...new Set(["Thiago", "Rafael", "Os dois", "A definir", ...tarefas.map(t => t.dono || "A definir")])];
     const abertas = (t) => t.status !== "Feito";
-    $("t-dono").innerHTML = donos.map(d => { const n = tarefas.filter(t => abertas(t) && (d === "Todos" || (t.dono || "A definir") === d)).length;
+    $("t-dono").innerHTML = donos.map(d => { const n = tarefas.filter(t => abertas(t) && donoBate(t, d)).length;
       return `<button type="button" class="etq-pl${tDono === d ? " on" : ""}" data-tdono="${esc(d)}">${esc(d)} <small>${n}</small></button>`; }).join("");
     const frentes = [...new Set(tarefas.map(t => t.frente).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
     const sel = $("t-frente"); const opts = `<option value="">Todas as frentes</option>` + frentes.map(f => `<option${f === tFrente ? " selected" : ""}>${esc(f)}</option>`).join("");
@@ -2183,7 +2195,7 @@ ${produtos.map(x => `| ${x.codigo} | ${x.nome.replace(/\|/g, "/")} | ${x.preco_t
     const nAb = tarefas.filter(t => t.status === "A fazer").length, nFz = tarefas.filter(t => t.status === "Fazendo").length, nFt = tarefas.filter(t => t.status === "Feito").length;
     $("t-resumo").innerHTML = `<span><b>${nAb}</b> a fazer</span><span><b>${nFz}</b> fazendo</span><span><b>${nFt}</b> feitas</span><span class="tf-barra"><i style="width:${tarefas.length ? nFt / tarefas.length * 100 : 0}%"></i></span>`;
     const tn = norm(tTermo);
-    const lista = tarefas.filter(t => tDono === "Todos" || (t.dono || "A definir") === tDono).filter(t => !tFrente || t.frente === tFrente)
+    const lista = tarefas.filter(t => donoBate(t, tDono)).filter(t => !tFrente || t.frente === tFrente)
       .filter(t => tStatus === "todas" ? true : tStatus === "feitas" ? t.status === "Feito" : tStatus === "fazendo" ? t.status === "Fazendo" : t.status !== "Feito")
       .filter(t => !tn || norm([t.pauta, t.observacao, t.dono, t.frente].join(" ")).includes(tn));
     if (!lista.length) { $("t-lista").innerHTML = `<div class="vazio"><strong>Nenhuma tarefa aqui</strong>${tStatus === "abertas" ? "Tudo em dia com esses filtros." : ""}</div>`; return; }
@@ -2193,11 +2205,23 @@ ${produtos.map(x => `| ${x.codigo} | ${x.nome.replace(/\|/g, "/")} | ${x.preco_t
   }
   function renderTarefasVisao() {
     const bloco = $("vt-bloco"); if (!podeArea("tarefas")) { bloco.hidden = true; return; }
-    const abertas = tarefas.filter(t => t.status !== "Feito");
+    const todas = tarefas.filter(t => t.status !== "Feito");
     bloco.hidden = !tCarregou;
+    const donos = ["Todos", ...new Set(["Thiago", "Rafael", "Os dois", "A definir", ...todas.map(t => t.dono || "A definir")])];
+    if (vtDono === null) { const eu = PERFIL && PERFIL.nome ? PERFIL.nome.split(" ")[0] : ""; vtDono = donos.includes(eu) ? eu : "Todos"; }
+    if (!donos.includes(vtDono)) vtDono = "Todos";
+    const prazos = [...new Set(tarefas.map(t => t.quando || "Sem prazo"))].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
+    if (vtPrazo && !prazos.includes(vtPrazo)) vtPrazo = "";
+    $("vt-dono").innerHTML = donos.map(d => `<button type="button" class="etq-pl${vtDono === d ? " on" : ""}" data-vtdono="${esc(d)}">${esc(d === "Todos" ? "Todos" : d)} <small>${todas.filter(t => donoBate(t, d) && (!vtPrazo || (t.quando || "Sem prazo") === vtPrazo)).length}</small></button>`).join("");
+    const opP = `<option value="">Todos os prazos</option>` + prazos.map(q => `<option value="${esc(q)}"${q === vtPrazo ? " selected" : ""}>${esc(rotQuando(q))} (${todas.filter(t => (t.quando || "Sem prazo") === q && donoBate(t, vtDono)).length})</option>`).join("");
+    if ($("vt-prazo").innerHTML !== opP) $("vt-prazo").innerHTML = opP;
+    $("vt-prazo").value = vtPrazo;
+    const abertas = todas.filter(t => donoBate(t, vtDono) && (!vtPrazo || (t.quando || "Sem prazo") === vtPrazo));
     const hoje = abertas.filter(t => /^1\./.test(t.quando || "")).length;
-    $("vt-sub").textContent = abertas.length ? `· ${hoje ? hoje + " para hoje · " : ""}${abertas.length} abertas` : "";
-    $("vt-lista").innerHTML = abertas.length ? abertas.slice(0, 6).map(t => tfItem(t, true)).join("") : `<div class="vazio"><strong>Nenhuma tarefa aberta</strong></div>`;
+    $("vt-sub").textContent = abertas.length ? `· ${hoje ? hoje + " para hoje · " : ""}${abertas.length} abertas${vtDono !== "Todos" ? " de " + vtDono : ""}` : "";
+    $("vt-lista").innerHTML = abertas.length ? abertas.slice(0, 6).map(t => tfItem(t, true)).join("") : `<div class="vazio"><strong>Nenhuma tarefa aberta com esse filtro</strong></div>`;
+    $("vt-mais").hidden = abertas.length <= 6;
+    $("vt-mais").innerHTML = `E mais ${abertas.length - 6} ${abertas.length - 6 > 1 ? "tarefas" : "tarefa"}. <button type="button" class="ue-mais" id="vt-ver">Ver na aba Tarefas</button>`;
   }
   async function salvarTarefa(id, patch) {
     const t = tarefas.find(x => x.id === id); if (!t) return;
@@ -2214,7 +2238,10 @@ ${produtos.map(x => `| ${x.codigo} | ${x.nome.replace(/\|/g, "/")} | ${x.preco_t
   }
   $("t-lista").addEventListener("click", cliqueTarefa);
   $("vt-lista").addEventListener("click", cliqueTarefa);
-  $("vt-todas").addEventListener("click", () => mostrarArea("tarefas"));
+  $("vt-todas").addEventListener("click", () => { tDono = vtDono || "Todos"; mostrarArea("tarefas"); renderTarefas(); });
+  $("vt-dono").addEventListener("click", e => { const b = e.target.closest("[data-vtdono]"); if (b) { vtDono = b.dataset.vtdono; salvarVt(); renderTarefasVisao(); } });
+  $("vt-prazo").addEventListener("change", e => { vtPrazo = e.target.value; salvarVt(); renderTarefasVisao(); });
+  $("vt-mais").addEventListener("click", e => { if (e.target.closest("#vt-ver")) { tDono = vtDono || "Todos"; mostrarArea("tarefas"); renderTarefas(); } });
   $("t-dono").addEventListener("click", e => { const b = e.target.closest("[data-tdono]"); if (b) { tDono = b.dataset.tdono; renderTarefas(); } });
   $("t-frente").addEventListener("change", e => { tFrente = e.target.value; renderTarefas(); });
   $("t-status").addEventListener("change", e => { tStatus = e.target.value; renderTarefas(); });
