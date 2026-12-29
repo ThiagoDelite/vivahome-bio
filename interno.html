@@ -1355,7 +1355,9 @@
     renderCatalogo(); renderVisao(); carregarEdicoes();
   }
   // ---------- Últimas edições (Visão geral) ----------
-  let ueGrupos = [], ueMostrar = 8, ueCarregando = false;
+  let ueGrupos = [], ueMostrar = 8, ueCarregando = false, ueNomes = null;
+  const nomePor = (email) => { const e = String(email || "").toLowerCase(); if (ueNomes && ueNomes[e]) return ueNomes[e];
+    if (PERFIL && PERFIL.email && PERFIL.email.toLowerCase() === e && PERFIL.nome) return PERFIL.nome; return quem(email); };
   function tempoRel(iso) { const d = (Date.now() - Date.parse(iso)) / 1000; if (d < 60) return "agora"; if (d < 3600) return `há ${Math.floor(d / 60)} min`;
     const dt = new Date(iso), hoje = new Date(), ontem = new Date(Date.now() - 864e5), hm = dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     if (dt.toDateString() === hoje.toDateString()) return `hoje, ${hm}`; if (dt.toDateString() === ontem.toDateString()) return `ontem, ${hm}`;
@@ -1364,6 +1366,7 @@
     if (!pode("catalogo")) { $("ue-bloco").hidden = true; return; }
     if (ueCarregando) return;
     $("ue-bloco").hidden = false; ueCarregando = true;
+    if (!ueNomes && PERFIL && PERFIL.papel === "admin") { const r = await sb.rpc("admin_listar_usuarios"); ueNomes = {}; (r.data || []).forEach(u => { if (u.email && u.nome) ueNomes[String(u.email).toLowerCase()] = u.nome; }); }
     const { data, error } = await sb.from("catalogo_historico").select("peca,mudanca,status,por,em").order("em", { ascending: false }).limit(300);
     ueCarregando = false;
     if (error) { $("ue-lista").innerHTML = `<div class="aviso">Não foi possível carregar as últimas edições.</div>`; return; }
@@ -1383,7 +1386,7 @@
       return `<button type="button" class="ue-item" data-p="${e.peca}" ${p ? "" : "disabled"}>
         <span class="ue-foto" style="background-image:url('${fotoURL(e.peca)}');background-size:${nn * 100}% auto;background-position:${nn > 1 ? ((cq - 1) / (nn - 1)) * 100 : 0}% 50%"></span>
         <span class="ue-txt"><b>${pad(e.peca)} · ${esc(p ? nomeP(p) : "Peça removida")}</b><small>Alterou ${esc(oque)}</small></span>
-        <span class="ue-quem"><b>${esc(quem(e.por))}</b><small>${tempoRel(e.em)}</small></span></button>`; }).join("")
+        <span class="ue-quem"><b>${esc(nomePor(e.por))}</b><small>${tempoRel(e.em)}</small></span></button>`; }).join("")
       : `<div class="vazio"><strong>Nenhuma edição ainda</strong></div>`;
     $("ue-mais").hidden = ueGrupos.length <= ueMostrar;
   }
