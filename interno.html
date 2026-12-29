@@ -669,6 +669,19 @@
   .cq-grupo:first-child { padding-top: 0; }
   .cq-grupo span { font-size: 15px; font-weight: 500; }
   .cq-grupo small { font-size: 12.5px; color: var(--muted); }
+
+  /* Últimas edições */
+  .ue { background: var(--bg); border-radius: var(--r); padding: 4px 16px; margin-top: 12px; }
+  .ue-item { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 10px 0; text-align: left; cursor: pointer; color: var(--ink); }
+  .ue-item:last-child { border-bottom: 0; }
+  .ue-item:hover .ue-txt b { text-decoration: underline; }
+  .ue-foto { width: 44px; aspect-ratio: 3 / 4; border-radius: 4px; background-color: var(--surface); background-repeat: no-repeat; }
+  .ue-txt, .ue-quem { display: grid; gap: 2px; min-width: 0; }
+  .ue-txt b { font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ue-txt small, .ue-quem small { font-size: 12px; color: var(--muted); }
+  .ue-txt small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ue-quem { text-align: right; } .ue-quem b { font-size: 13px; font-weight: 500; }
+  .ue-mais { margin-top: 8px; border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 13px; padding: 6px 2px; }
   /* Botão de tema */
   .btn-tema .ic-sol { display: none; }
   .btn-tema[aria-pressed="true"] .ic-sol { display: block; }
@@ -750,6 +763,11 @@
       <div class="st-leg" id="v-leg"></div>
       <div class="area-actions"><button type="button" class="btn cheio" data-ir="catalogo">Conferir catálogo</button><button type="button" class="btn" data-ir="estoque">Estoque do showroom</button></div>
       <div class="fb" id="v-faltas" hidden></div>
+      <div id="ue-bloco" hidden>
+        <h2 class="secao">Últimas edições <span class="secao-sub" id="ue-sub"></span></h2>
+        <div class="ue" id="ue-lista"><div class="vazio"><span class="girando"></span></div></div>
+        <button type="button" class="ue-mais" id="ue-mais" hidden>Ver mais edições</button>
+      </div>
       <h2 class="secao">Decisões em aberto</h2>
       <p class="muted" style="margin:6px 0 0;font-size:13px">Quando a decisão estiver tomada, toque em "Mover para Regras". Ela sai daqui e fica guardada na aba Regras.</p>
       <div id="decisoes"><div class="vazio"><span class="girando"></span></div></div>
@@ -873,6 +891,7 @@
     $("area-sem-acesso").hidden = true;
     areas.forEach(a => { $("area-" + a).hidden = a !== area; });
     if (area === "usuarios") carregarUsuarios();
+    if (area === "visao" && typeof cCarregou !== "undefined" && cCarregou) carregarEdicoes();
     $("nav-interna").querySelectorAll("button[data-area]").forEach(b => {
       if (b.dataset.area === area) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
@@ -1333,8 +1352,43 @@
       $("c-avisos").innerHTML = `<div class="aviso erro">${falta ? "O catálogo ainda não foi criado no banco. Rode o arquivo catalogo-configuracao.sql no Supabase." : "Não foi possível carregar o catálogo. Verifique a internet."}</div>`;
     } else { const ORD = { 61: 1.1, 62: 1.2, 54: 2.1, 55: 2.2, 56: 4.1, 57: 4.2, 58: 4.3, 59: 50.1, 60: 3.1, 17: 11.1, 64: 14.1, 63: 19.1, 65: 23.1 }; pecas = a.data || []; ordenarPecas(); $("c-avisos").innerHTML = ""; }
     if (!b.error) decisoes = b.data || [];
-    renderCatalogo(); renderVisao();
+    renderCatalogo(); renderVisao(); carregarEdicoes();
   }
+  // ---------- Últimas edições (Visão geral) ----------
+  let ueGrupos = [], ueMostrar = 8, ueCarregando = false;
+  function tempoRel(iso) { const d = (Date.now() - Date.parse(iso)) / 1000; if (d < 60) return "agora"; if (d < 3600) return `há ${Math.floor(d / 60)} min`;
+    const dt = new Date(iso), hoje = new Date(), ontem = new Date(Date.now() - 864e5), hm = dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    if (dt.toDateString() === hoje.toDateString()) return `hoje, ${hm}`; if (dt.toDateString() === ontem.toDateString()) return `ontem, ${hm}`;
+    return dt.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + ", " + hm; }
+  async function carregarEdicoes() {
+    if (!pode("catalogo")) { $("ue-bloco").hidden = true; return; }
+    if (ueCarregando) return;
+    $("ue-bloco").hidden = false; ueCarregando = true;
+    const { data, error } = await sb.from("catalogo_historico").select("peca,mudanca,status,por,em").order("em", { ascending: false }).limit(300);
+    ueCarregando = false;
+    if (error) { $("ue-lista").innerHTML = `<div class="aviso">Não foi possível carregar as últimas edições.</div>`; return; }
+    const g = [];
+    for (const x of data || []) {
+      const ult = g[g.length - 1], campos = Object.keys(x.mudanca || {}).map(k => NOMES[k] || k);
+      if (ult && ult.peca === x.peca && ult.por === x.por && Date.parse(ult.ini) - Date.parse(x.em) < 20 * 60000) { campos.forEach(c => ult.campos.add(c)); ult.ini = x.em; continue; }
+      g.push({ peca: x.peca, por: x.por, em: x.em, ini: x.em, status: x.status, campos: new Set(campos) });
+    }
+    ueGrupos = g; renderEdicoes();
+  }
+  function renderEdicoes() {
+    const vis = ueGrupos.slice(0, ueMostrar);
+    $("ue-sub").textContent = ueGrupos.length ? `· ${ueGrupos.length} recentes` : "";
+    $("ue-lista").innerHTML = vis.length ? vis.map(e => { const p = pecas.find(x => x.peca === e.peca), nn = p ? p.n_fotos : 1, cq = p ? (ordemFotos(p)[0] || 1) : 1;
+      const oque = e.campos.size ? [...e.campos].join(", ") : `situação: ${ST[e.status] || e.status}`;
+      return `<button type="button" class="ue-item" data-p="${e.peca}" ${p ? "" : "disabled"}>
+        <span class="ue-foto" style="background-image:url('${fotoURL(e.peca)}');background-size:${nn * 100}% auto;background-position:${nn > 1 ? ((cq - 1) / (nn - 1)) * 100 : 0}% 50%"></span>
+        <span class="ue-txt"><b>${pad(e.peca)} · ${esc(p ? nomeP(p) : "Peça removida")}</b><small>Alterou ${esc(oque)}</small></span>
+        <span class="ue-quem"><b>${esc(quem(e.por))}</b><small>${tempoRel(e.em)}</small></span></button>`; }).join("")
+      : `<div class="vazio"><strong>Nenhuma edição ainda</strong></div>`;
+    $("ue-mais").hidden = ueGrupos.length <= ueMostrar;
+  }
+  $("ue-lista").addEventListener("click", e => { const b = e.target.closest(".ue-item[data-p]"); if (b && !b.disabled) abrirFicha(Number(b.dataset.p)); });
+  $("ue-mais").addEventListener("click", () => { ueMostrar += 8; renderEdicoes(); });
 
   // O que falta para a ficha ficar completa
   function faltam(p) {
