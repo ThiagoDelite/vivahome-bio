@@ -682,6 +682,41 @@
   .ue-txt small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .ue-quem { text-align: right; } .ue-quem b { font-size: 13px; font-weight: 500; }
   .ue-mais { margin-top: 8px; border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 13px; padding: 6px 2px; }
+
+  /* Tarefas */
+  .tf-topo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-top: 14px; }
+  .tf-filtros { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .tf-filtros select { min-height: 40px; border: 0; border-radius: 6px; background: var(--bg); padding: 0 12px; color: var(--ink); }
+  .tf-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tf-resumo { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .tf-resumo b { color: var(--ink); font-weight: 600; }
+  .tf-barra { flex: 1 1 160px; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; display: block; }
+  .tf-barra i { display: block; height: 100%; background: var(--c-verde); border-radius: 99px; }
+  .tf-grupo h3 { margin: 22px 0 8px; font-size: 15px; font-weight: 500; }
+  .tf-grupo h3 small { font-size: 12.5px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .tf-cartao { background: var(--bg); border-radius: var(--r); padding: 2px 14px; }
+  .vt-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .vt-cab .ue-mais { margin: 0; }
+  #vt-bloco .tf-cartao { margin-top: 10px; }
+  .tf-item { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .tf-item:last-child { border-bottom: 0; }
+  .tf-check { width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; border: 1.5px solid var(--muted); background: none; display: grid; place-items: center; cursor: pointer; color: #fff; padding: 0; }
+  .tf-check:hover { border-color: var(--c-verde); }
+  .tf-check[aria-pressed="true"] { background: var(--c-verde); border-color: var(--c-verde); }
+  .tf-check .ic { width: 14px; height: 14px; stroke-width: 2.6; }
+  .tf-corpo { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; color: var(--ink); display: grid; gap: 4px; min-width: 0; }
+  .tf-corpo b { font-size: 14px; font-weight: 500; line-height: 1.35; }
+  .tf-corpo:hover b { text-decoration: underline; }
+  .tf-corpo small { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+  .tf-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tf-tags span { font-size: 11.5px; padding: 2px 8px; border-radius: 4px; background: var(--surface); color: var(--muted); }
+  .tf-tags .tf-dono { color: var(--ink); font-weight: 500; }
+  .tf-tags .tf-prazo { background: rgba(201,162,39,.16); color: var(--c-ambar); }
+  .tf-item.feito .tf-corpo b { text-decoration: line-through; color: var(--muted); }
+  .tf-st { border: 0; border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; white-space: nowrap; background: var(--surface); color: var(--muted); }
+  .tf-st.fazendo { background: rgba(42,85,168,.13); color: var(--c-azul); }
+  .tf-st.feito { background: rgba(47,122,69,.15); color: var(--c-verde); }
+  @media (max-width: 600px) { .tf-topo { grid-template-columns: 1fr; } .tf-item { grid-template-columns: 28px minmax(0, 1fr); } .tf-st { grid-column: 2; justify-self: start; } }
   /* Botão de tema */
   .btn-tema .ic-sol { display: none; }
   .btn-tema[aria-pressed="true"] .ic-sol { display: block; }
@@ -731,6 +766,7 @@
     <div class="lat-marca"><span class="logo"><svg viewBox="108 162 500 519" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M402.7,660.8C401.7,660.0 400.5,657.0 399.9,653.5C399.3,650.2 397.9,645.0 396.8,642.0C395.8,639.0 394.0,631.4 392.9,625.1C391.8,618.8 389.7,609.5 388.1,604.5C386.5,599.6 384.6,591.7 384.0,587.0C383.3,582.3 381.9,576.3 380.8,573.6C379.8,570.9 377.8,563.4 376.4,557.1C375.1,550.7 373.3,543.8 372.5,541.7C371.7,539.6 369.7,532.6 368.0,526.0C366.4,519.4 364.4,512.8 363.7,511.3C362.9,509.8 361.7,505.8 361.0,502.5C360.3,499.2 358.5,493.0 356.9,488.8C355.2,484.6 353.0,477.9 351.9,474.0C350.8,470.0 349.1,465.1 348.0,463.0C347.0,461.0 345.6,457.1 344.9,454.4C343.8,450.0 341.0,442.5 334.1,426.0C332.8,423.0 330.2,416.7 328.3,412.1C326.4,407.5 324.2,402.8 323.5,401.6C322.7,400.4 321.2,396.9 320.1,393.8C319.1,390.8 317.0,386.5 315.6,384.4C314.2,382.2 312.4,378.6 311.6,376.2C310.7,373.8 309.2,370.7 308.1,369.2C307.1,367.7 304.8,363.8 303.1,360.5C301.4,357.2 298.4,352.0 296.5,349.0C294.6,346.0 291.2,340.6 289.0,337.0C283.1,327.3 278.2,320.2 271.5,311.5C268.2,307.2 264.8,302.7 263.9,301.4C259.0,294.1 244.2,277.5 231.7,265.4C217.8,251.8 191.0,230.6 181.2,225.2C178.6,223.9 174.2,221.3 171.5,219.5C161.1,212.8 139.2,201.5 134.5,200.4C128.1,199.0 126.1,194.1 130.2,190.3C133.6,187.2 152.3,182.9 165.5,182.3C178.9,181.6 196.5,183.4 204.0,186.2C207.0,187.3 213.1,189.4 217.5,191.0C227.2,194.3 239.1,201.3 256.5,213.8C268.5,222.5 299.4,251.6 305.2,259.7C306.5,261.5 311.1,267.3 315.5,272.6C324.2,283.2 328.7,289.4 340.5,306.7C344.7,312.9 348.6,318.2 349.1,318.6C349.6,318.9 351.4,321.7 353.1,324.8C354.8,327.9 358.2,334.1 360.7,338.5C363.2,342.9 366.8,349.4 368.7,353.0C370.7,356.6 373.8,362.4 375.8,366.0C377.7,369.6 381.0,375.6 383.0,379.5C385.0,383.4 387.4,387.9 388.3,389.5C393.2,398.8 405.4,424.9 407.1,429.7C408.1,432.8 409.8,436.2 410.7,437.2C412.9,439.7 415.9,439.5 416.9,436.7C417.5,435.1 419.4,225.2 419.0,203.8C419.0,199.9 423.4,198.6 437.8,198.4C450.7,198.3 451.5,198.4 453.6,200.5L455.9,202.8L455.5,229.7C455.3,244.4 455.1,308.0 454.9,370.9L454.7,485.4L457.0,487.2C459.1,488.9 462.2,489.0 503.1,489.0C545.7,489.0 547.1,488.9 549.0,487.0C550.1,485.9 551.0,484.0 551.0,482.8C551.0,481.5 551.0,418.1 551.0,341.9C551.0,203.7 551.0,203.3 553.0,200.7L555.1,198.1L569.5,198.3C583.1,198.5 584.0,198.7 586.4,200.9L588.9,203.3L588.3,263.9C587.7,336.7 587.6,348.9 586.5,513.0C586.1,583.7 585.3,642.5 584.9,643.8C583.9,646.4 580.8,647.9 568.9,651.4C558.4,654.5 555.9,654.6 553.4,651.9C551.6,649.9 551.5,647.2 551.3,590.6C551.2,558.1 550.8,530.5 550.5,529.3C550.2,528.1 549.0,526.6 547.9,526.0C546.5,525.2 531.9,524.7 503.8,524.5C459.2,524.1 457.4,524.2 455.5,528.7C455.1,529.7 454.9,555.1 454.9,585.2C455.0,615.3 454.8,641.5 454.4,643.5C453.4,649.1 449.4,652.6 442.5,654.0C439.2,654.6 431.1,656.5 424.5,658.2C409.7,662.0 405.0,662.5 402.7,660.8Z"/></svg></span><span><b>VIVÁ HOME</b><small>Área interna</small></span></div>
     <nav class="nav-interna" aria-label="Navegação da área interna"><div id="nav-interna">
     <button type="button" data-area="visao" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span class="l-lg">Visão geral</span><span class="l-sm">Início</span></button>
+    <button type="button" data-area="tarefas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg><span class="l-lg">Tarefas</span><span class="l-sm">Tarefas</span></button>
     <button type="button" data-area="leads"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="l-lg">Leads</span><span class="l-sm">Leads</span></button>
     <button type="button" data-area="catalogo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="l-lg">Catálogo</span><span class="l-sm">Catálogo</span></button>
     <button type="button" data-area="estoque"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="l-lg">Estoque</span><span class="l-sm">Estoque</span></button>
@@ -750,6 +786,10 @@
   <main class="wrap conteudo">
     <section id="area-visao" aria-labelledby="titulo-visao">
       <div class="area-intro"><span class="caps muted">Vivá Objetos · Loja online</span><h1 id="titulo-visao">Controle do e-commerce</h1><p>Andamento da conferência das peças e das decisões que faltam para abrir a loja.</p></div>
+      <div id="vt-bloco" hidden>
+        <div class="vt-cab"><h2 class="secao">Tarefas mais urgentes <span class="secao-sub" id="vt-sub"></span></h2><button type="button" class="ue-mais" id="vt-todas">Ver todas as tarefas →</button></div>
+        <div class="tf-cartao" id="vt-lista"></div>
+      </div>
       <div class="gf" id="v-graf">
         <div class="gf-cab">
           <div class="gf-tit"><span class="gf-rot-tit">O que falta nas peças</span>
@@ -772,6 +812,15 @@
       <p class="muted" style="margin:6px 0 0;font-size:13px">Quando a decisão estiver tomada, toque em "Mover para Regras". Ela sai daqui e fica guardada na aba Regras.</p>
       <div id="decisoes"><div class="vazio"><span class="girando"></span></div></div>
       <div class="dec-link" id="dec-link"></div>
+    </section>
+    <section id="area-tarefas" hidden aria-labelledby="titulo-tarefas">
+      <div class="area-intro"><span class="caps muted">Vivá Home · pautas das reuniões</span><h1 id="titulo-tarefas">Tarefas</h1><p>O que cada um ficou de fazer, por prazo. Toque no círculo para concluir, no status para avançar e na tarefa para editar.</p></div>
+      <div class="tf-topo"><input class="busca" id="t-busca" type="search" placeholder="Buscar tarefa ou observação" aria-label="Buscar tarefa"><button type="button" class="btn cheio" id="t-nova">+ Nova tarefa</button></div>
+      <div class="tf-filtros"><div class="tf-pills" id="t-dono"></div>
+        <select id="t-frente" aria-label="Frente"></select>
+        <select id="t-status" aria-label="Status"><option value="abertas">Abertas</option><option value="fazendo">Fazendo</option><option value="feitas">Feitas</option><option value="todas">Todas</option></select></div>
+      <div class="tf-resumo" id="t-resumo"></div>
+      <div id="t-lista"><div class="vazio"><span class="girando"></span></div></div>
     </section>
     <section id="area-leads" hidden aria-labelledby="titulo-leads">
       <div class="area-intro"><span class="caps muted">Site · Fale conosco</span><h1 id="titulo-leads">Leads</h1><p>Quem deixou nome, WhatsApp e e-mail no site. Atualize a etapa e a consultora responsável a cada contato.</p></div>
@@ -877,10 +926,10 @@
   const sb = configurado && window.supabase ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
 
   let itens = [], filtro = "Todos", termo = "", carregou = false, urls = {};
-  const areas = ["visao", "leads", "catalogo", "estoque", "envio", "regras", "usuarios"];
+  const areas = ["visao", "tarefas", "leads", "catalogo", "estoque", "envio", "regras", "usuarios"];
   let PERFIL = null;
   const pode = (a) => !!PERFIL && PERFIL.ativo && (PERFIL.papel === "admin" || (PERFIL.acessos || []).includes(a));
-  const podeArea = (a) => a === "usuarios" ? !!PERFIL && PERFIL.papel === "admin" && PERFIL.ativo : pode(a);
+  const podeArea = (a) => a === "tarefas" ? pode("visao") : a === "usuarios" ? !!PERFIL && PERFIL.papel === "admin" && PERFIL.ativo : pode(a);
   // ---------- Botão voltar do navegador / mouse ----------
   let areaAtual = null, voltandoPorCodigo = 0;
   function mostrarArea(area, op = {}) {
@@ -891,6 +940,7 @@
     $("area-sem-acesso").hidden = true;
     areas.forEach(a => { $("area-" + a).hidden = a !== area; });
     if (area === "usuarios") carregarUsuarios();
+    if (area === "tarefas" && typeof tCarregou !== "undefined" && tCarregou) carregarTarefas();
     if (area === "visao" && typeof cCarregou !== "undefined" && cCarregou) carregarEdicoes();
     $("nav-interna").querySelectorAll("button[data-area]").forEach(b => {
       if (b.dataset.area === area) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
@@ -982,6 +1032,8 @@
     if (pode("estoque")) carregar();
     if (pode("catalogo") || pode("visao") || pode("envio") || pode("regras")) carregarCatalogo();
     if (pode("leads")) carregarLeads();
+    EMAIL_ATUAL = session && session.user ? session.user.email : "";
+    if (podeArea("tarefas")) carregarTarefas();
   }
 
   // ---------- Dados ----------
@@ -2098,6 +2150,120 @@ ${produtos.map(x => `| ${x.codigo} | ${x.nome.replace(/\|/g, "/")} | ${x.preco_t
     finally { bt.disabled = false; bt.textContent = txt0; }
   });
 
+
+  // =================== TAREFAS ===================
+  let tarefas = [], tCarregou = false, tDono = "Todos", tFrente = "", tStatus = "abertas", tTermo = "", EMAIL_ATUAL = "";
+  const TF_ST = ["A fazer", "Fazendo", "Feito"];
+  const tfOrd = (a, b) => String(a.quando || "9").localeCompare(String(b.quando || "9"), "pt-BR", { numeric: true }) || (a.ordem ?? 9999) - (b.ordem ?? 9999) || a.id - b.id;
+  const rotQuando = (q) => String(q || "Sem prazo").replace(/^\d+\.\s*/, "");
+  const tfSt = (st) => st === "Feito" ? "feito" : st === "Fazendo" ? "fazendo" : "afazer";
+  async function carregarTarefas() {
+    const { data, error } = await sb.from("tarefas").select("*");
+    tCarregou = true;
+    if (error) { $("t-lista").innerHTML = `<div class="aviso erro">Não foi possível carregar as tarefas. Verifique a internet.</div>`; return; }
+    tarefas = (data || []).sort(tfOrd); renderTarefas(); renderTarefasVisao();
+  }
+  function tfItem(t, compacto) {
+    const feito = t.status === "Feito";
+    return `<div class="tf-item${feito ? " feito" : ""}">
+      <button type="button" class="tf-check" data-tcheck="${t.id}" aria-label="${feito ? "Reabrir" : "Concluir"}: ${esc(t.pauta)}" aria-pressed="${feito}">${feito ? okIc : ""}</button>
+      <button type="button" class="tf-corpo" data-tedit="${t.id}"><b>${esc(t.pauta)}</b>${!compacto && t.observacao ? `<small>${esc(t.observacao)}</small>` : ""}
+        <span class="tf-tags"><span class="tf-dono">${esc(t.dono || "A definir")}</span>${compacto ? `<span class="tf-prazo">${esc(rotQuando(t.quando))}</span>` : ""}${t.frente ? `<span>${esc(t.frente)}</span>` : ""}${!compacto && t.origem ? `<span class="tf-org">Reunião: ${esc(t.origem)}</span>` : ""}</span></button>
+      <button type="button" class="tf-st ${tfSt(t.status)}" data-tst="${t.id}" title="Avançar status">${esc(t.status || "A fazer")}</button></div>`;
+  }
+  function renderTarefas() {
+    const donos = ["Todos", ...new Set(["Thiago", "Rafael", "Os dois", "A definir", ...tarefas.map(t => t.dono || "A definir")])];
+    const abertas = (t) => t.status !== "Feito";
+    $("t-dono").innerHTML = donos.map(d => { const n = tarefas.filter(t => abertas(t) && (d === "Todos" || (t.dono || "A definir") === d)).length;
+      return `<button type="button" class="etq-pl${tDono === d ? " on" : ""}" data-tdono="${esc(d)}">${esc(d)} <small>${n}</small></button>`; }).join("");
+    const frentes = [...new Set(tarefas.map(t => t.frente).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const sel = $("t-frente"); const opts = `<option value="">Todas as frentes</option>` + frentes.map(f => `<option${f === tFrente ? " selected" : ""}>${esc(f)}</option>`).join("");
+    if (sel.innerHTML !== opts) sel.innerHTML = opts;
+    $("t-status").value = tStatus;
+    const nAb = tarefas.filter(t => t.status === "A fazer").length, nFz = tarefas.filter(t => t.status === "Fazendo").length, nFt = tarefas.filter(t => t.status === "Feito").length;
+    $("t-resumo").innerHTML = `<span><b>${nAb}</b> a fazer</span><span><b>${nFz}</b> fazendo</span><span><b>${nFt}</b> feitas</span><span class="tf-barra"><i style="width:${tarefas.length ? nFt / tarefas.length * 100 : 0}%"></i></span>`;
+    const tn = norm(tTermo);
+    const lista = tarefas.filter(t => tDono === "Todos" || (t.dono || "A definir") === tDono).filter(t => !tFrente || t.frente === tFrente)
+      .filter(t => tStatus === "todas" ? true : tStatus === "feitas" ? t.status === "Feito" : tStatus === "fazendo" ? t.status === "Fazendo" : t.status !== "Feito")
+      .filter(t => !tn || norm([t.pauta, t.observacao, t.dono, t.frente].join(" ")).includes(tn));
+    if (!lista.length) { $("t-lista").innerHTML = `<div class="vazio"><strong>Nenhuma tarefa aqui</strong>${tStatus === "abertas" ? "Tudo em dia com esses filtros." : ""}</div>`; return; }
+    const grupos = [...new Set(lista.map(t => t.quando || "Sem prazo"))];
+    $("t-lista").innerHTML = grupos.map(g => { const it = lista.filter(t => (t.quando || "Sem prazo") === g);
+      return `<div class="tf-grupo"><h3>${esc(rotQuando(g))} <small>${it.length} ${it.length > 1 ? "tarefas" : "tarefa"}</small></h3><div class="tf-cartao">${it.map(t => tfItem(t, false)).join("")}</div></div>`; }).join("");
+  }
+  function renderTarefasVisao() {
+    const bloco = $("vt-bloco"); if (!podeArea("tarefas")) { bloco.hidden = true; return; }
+    const abertas = tarefas.filter(t => t.status !== "Feito");
+    bloco.hidden = !tCarregou;
+    const hoje = abertas.filter(t => /^1\./.test(t.quando || "")).length;
+    $("vt-sub").textContent = abertas.length ? `· ${hoje ? hoje + " para hoje · " : ""}${abertas.length} abertas` : "";
+    $("vt-lista").innerHTML = abertas.length ? abertas.slice(0, 6).map(t => tfItem(t, true)).join("") : `<div class="vazio"><strong>Nenhuma tarefa aberta</strong></div>`;
+  }
+  async function salvarTarefa(id, patch) {
+    const t = tarefas.find(x => x.id === id); if (!t) return;
+    const antes = { ...t }, extra = { atualizado_em: new Date().toISOString(), atualizado_por: EMAIL_ATUAL || null };
+    Object.assign(t, patch, extra); tarefas.sort(tfOrd); renderTarefas(); renderTarefasVisao();
+    const { error } = await sb.from("tarefas").update({ ...patch, ...extra }).eq("id", id);
+    if (error) { Object.assign(t, antes); tarefas.sort(tfOrd); renderTarefas(); renderTarefasVisao(); alert("Não foi possível salvar a tarefa. Verifique a internet."); }
+  }
+  function cliqueTarefa(e) {
+    const c = e.target.closest("[data-tcheck]"), st = e.target.closest("[data-tst]"), ed = e.target.closest("[data-tedit]");
+    if (c) { const t = tarefas.find(x => x.id === Number(c.dataset.tcheck)); if (t) salvarTarefa(t.id, { status: t.status === "Feito" ? "A fazer" : "Feito" }); }
+    else if (st) { const t = tarefas.find(x => x.id === Number(st.dataset.tst)); if (t) salvarTarefa(t.id, { status: TF_ST[(TF_ST.indexOf(t.status) + 1) % TF_ST.length] }); }
+    else if (ed) abrirTarefa(Number(ed.dataset.tedit));
+  }
+  $("t-lista").addEventListener("click", cliqueTarefa);
+  $("vt-lista").addEventListener("click", cliqueTarefa);
+  $("vt-todas").addEventListener("click", () => mostrarArea("tarefas"));
+  $("t-dono").addEventListener("click", e => { const b = e.target.closest("[data-tdono]"); if (b) { tDono = b.dataset.tdono; renderTarefas(); } });
+  $("t-frente").addEventListener("change", e => { tFrente = e.target.value; renderTarefas(); });
+  $("t-status").addEventListener("change", e => { tStatus = e.target.value; renderTarefas(); });
+  $("t-busca").addEventListener("input", e => { tTermo = e.target.value; renderTarefas(); });
+  $("t-nova").addEventListener("click", () => abrirTarefa(null));
+  function abrirTarefa(id) {
+    const t = id ? tarefas.find(x => x.id === id) : { pauta: "", dono: "", quando: (tarefas.find(x => x.status !== "Feito") || {}).quando || "1. Hoje", status: "A fazer", observacao: "", frente: "", origem: "" };
+    if (!t) return;
+    abrirPainel(id ? "Tarefa" : "Nova tarefa");
+    const lista = (k, base) => [...new Set([...base, ...tarefas.map(x => x[k]).filter(Boolean)])];
+    const dl = (idl, vals) => `<datalist id="${idl}">${vals.map(v => `<option value="${esc(v)}">`).join("")}</datalist>`;
+    corpo.innerHTML = `
+      <div class="ficha-topo"><span class="caps muted">${id ? "Editar tarefa" : "Nova tarefa"}</span></div>
+      <div class="bloco"><div class="rot"><span>Pauta</span></div><textarea id="tf-pauta" style="min-height:70px" placeholder="O que precisa ser feito">${esc(t.pauta)}</textarea></div>
+      <div class="bloco"><div class="rot"><span>Status</span></div><div class="opcoes" id="tf-status">${TF_ST.map(s2 => `<button type="button" data-v="${s2}" aria-pressed="${(t.status || "A fazer") === s2}">${s2}</button>`).join("")}</div></div>
+      <div class="bloco"><div class="rot"><span>Dono e prazo</span></div>
+        <div class="linha"><input id="tf-dono" list="dl-dono" value="${esc(t.dono || "")}" placeholder="Dono (Thiago, Rafael…)"><input id="tf-quando" list="dl-quando" value="${esc(t.quando || "")}" placeholder="Quando"></div>
+        ${dl("dl-dono", lista("dono", ["Thiago", "Rafael", "Os dois", "A definir"]))}${dl("dl-quando", lista("quando", ["1. Hoje", "2. Esta semana", "3. Este mês", "4. Depois"]))}
+        <small class="muted" style="font-size:12px">O prazo organiza a lista: o número da frente define a ordem (1 vem antes de 2).</small></div>
+      <div class="bloco"><div class="rot"><span>Frente e origem</span></div>
+        <div class="linha"><input id="tf-frente" list="dl-frente" value="${esc(t.frente || "")}" placeholder="Frente (Loja online, Conteúdo…)"><input id="tf-origem" list="dl-origem" value="${esc(t.origem || "")}" placeholder="Reunião (Manhã, Tarde, Ambas)"></div>
+        ${dl("dl-frente", lista("frente", []))}${dl("dl-origem", ["Manhã", "Tarde", "Ambas"])}</div>
+      <div class="bloco"><div class="rot"><span>Observação</span></div><textarea id="tf-obs" placeholder="Detalhes, dependências, combinados">${esc(t.observacao || "")}</textarea></div>
+      <div class="status erro" id="tf-erro" hidden></div>
+      <div class="duas"><button type="button" class="btn" id="tf-cancelar">Cancelar</button><button type="button" class="btn cheio" id="tf-salvar">${id ? "Salvar" : "Criar tarefa"}</button></div>
+      ${id ? `<button type="button" class="btn largo perigo" id="tf-excluir">Excluir tarefa</button>` : ""}
+      ${id && t.atualizado_por ? `<p class="muted" style="font-size:12px;margin:0">Última alteração: ${esc(nomePor(t.atualizado_por))} · ${quando(t.atualizado_em)}</p>` : ""}`;
+    let stSel = t.status || "A fazer";
+    $("tf-status").onclick = (e) => { const b = e.target.closest("[data-v]"); if (!b) return; stSel = b.dataset.v; $("tf-status").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); };
+    $("tf-cancelar").onclick = () => fecharPainel();
+    $("tf-salvar").onclick = async () => {
+      const dados = { pauta: $("tf-pauta").value.trim(), dono: $("tf-dono").value.trim() || null, quando: $("tf-quando").value.trim() || null, status: stSel,
+        frente: $("tf-frente").value.trim() || null, origem: $("tf-origem").value.trim() || null, observacao: $("tf-obs").value.trim() || null };
+      if (!dados.pauta) { $("tf-erro").textContent = "Escreva a pauta da tarefa."; $("tf-erro").hidden = false; return; }
+      if (id) { await salvarTarefa(id, dados); fecharPainel(); return; }
+      const bt = $("tf-salvar"); bt.disabled = true;
+      const ordem = Math.max(0, ...tarefas.map(x => x.ordem || 0)) + 1;
+      const { data, error } = await sb.from("tarefas").insert({ ...dados, ordem, atualizado_por: EMAIL_ATUAL || null }).select().single();
+      bt.disabled = false;
+      if (error) { $("tf-erro").textContent = "Não foi possível criar a tarefa. Verifique a internet."; $("tf-erro").hidden = false; return; }
+      tarefas.push(data); tarefas.sort(tfOrd); renderTarefas(); renderTarefasVisao(); fecharPainel();
+    };
+    if ($("tf-excluir")) $("tf-excluir").onclick = async () => {
+      if (!confirm(`Excluir a tarefa "${t.pauta}"? Isso não pode ser desfeito.`)) return;
+      const { error } = await sb.from("tarefas").delete().eq("id", id);
+      if (error) { alert("Não foi possível excluir. Verifique a internet."); return; }
+      tarefas = tarefas.filter(x => x.id !== id); renderTarefas(); renderTarefasVisao(); fecharPainel();
+    };
+  }
   // =================== LEADS DO SITE ===================
   const LST = { novo: "Novo", contato: "Em contato", visita: "Visita marcada", venda: "Venda", perdido: "Perdido" };
   const RESP = ["Patrícia", "Gabriela"];
