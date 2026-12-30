@@ -810,6 +810,39 @@
   .pl-agir summary { cursor: pointer; font-size: 15px; font-weight: 500; padding: 6px 0; }
   .pl-agir .e-tab { margin-top: 8px; }
   @media (max-width: 600px) { .pl-emp { grid-template-columns: 1fr; } .pl-plot { height: 160px; gap: 1px; } .pl-mes { font-size: 10px; } }
+
+  /* Sub-navegação do planejamento */
+  .nav-sub { display: grid; gap: 1px; margin: 2px 0 6px 30px; padding-left: 10px; border-left: 1px solid var(--line); }
+  .nav-sub[hidden] { display: none !important; }
+  .nav-sub button { border: 0; background: none; text-align: left; padding: 6px 10px; border-radius: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .nav-sub button:hover { background: var(--surface); color: var(--ink); }
+  .nav-sub button[aria-current="true"] { color: var(--ink); font-weight: 600; background: var(--surface); }
+  @media (max-width: 899px) { .nav-sub { display: none !important; } }
+  .pl-secs { display: none; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-top: 12px; }
+  .pl-secs button { flex: none; border: 0; background: var(--bg); border-radius: 6px; padding: 8px 12px; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .pl-secs button[aria-current="true"] { background: var(--ink); color: var(--on-ink); }
+  @media (max-width: 899px) { .pl-secs { display: flex; } }
+  .rs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; margin-top: 12px; }
+  .rs-card { background: var(--bg); border-radius: 6px; padding: 18px; display: grid; gap: 14px; align-content: start; }
+  .rs-cab { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .rs-cab h3 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
+  .rs-cab p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+  .rs-cab .ue-mais { margin: 0; padding: 2px 0; white-space: nowrap; }
+  .rs-fase { display: grid; gap: 2px; padding: 10px 12px; border-left: 3px solid var(--ink); background: var(--surface); border-radius: 0 6px 6px 0; }
+  .rs-fase span { font-size: 11.5px; color: var(--muted); } .rs-fase b { font-size: 14.5px; font-weight: 600; } .rs-fase small { font-size: 12px; color: var(--muted); }
+  .rs-metas { display: grid; gap: 10px; }
+  .rs-meta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; }
+  .rs-meta > span:first-child { font-size: 13px; color: var(--muted); grid-column: 1 / -1; }
+  .rs-meta b { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; } .rs-meta b small { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .rs-meta em { font-style: normal; font-size: 12.5px; color: var(--muted); text-align: right; }
+  .rs-meta .pl-tr { grid-column: 1 / -1; margin: 2px 0 0; }
+  .rs-mes { border-top: 1px solid var(--line); padding-top: 12px; }
+  .rs-mes span { font-size: 11.5px; color: var(--muted); } .rs-mes p { margin: 3px 0 0; font-size: 13.5px; }
+  .rs-rod { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .rs-rod button { border: 0; background: none; text-align: left; padding: 5px 0; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .rs-rod button:hover { color: var(--ink); text-decoration: underline; }
+  .rs-rod b { color: var(--ink); font-weight: 600; } .rs-rod .rs-ok { color: var(--c-verde); } .rs-rod .rs-ruim { color: var(--c-verm); }
+  .rs-alerta { margin: 0; font-size: 12.5px; color: var(--c-verm); }
   /* Botão de tema */
   .btn-tema .ic-sol { display: none; }
   .btn-tema[aria-pressed="true"] .ic-sol { display: block; }
@@ -861,6 +894,7 @@
     <button type="button" data-area="visao" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span class="l-lg">Visão geral</span><span class="l-sm">Início</span></button>
     <button type="button" data-area="tarefas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg><span class="l-lg">Tarefas</span><span class="l-sm">Tarefas</span></button>
     <button type="button" data-area="plano"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span class="l-lg">Planejamento 2027</span><span class="l-sm">Plano</span></button>
+    <div class="nav-sub" id="pl-subnav" hidden><button type="button" data-plsec="resumo">Resumo de metas</button><button type="button" data-plsec="metas">Metas da empresa</button><button type="button" data-plsec="fases">Fases do ano</button><button type="button" data-plsec="grafico">Gráfico mês a mês</button><button type="button" data-plsec="painel">Painel de metas</button><button type="button" data-plsec="calendario">Calendário</button><button type="button" data-plsec="perguntas">Para fechar hoje</button><button type="button" data-plsec="agir">Quando agir</button></div>
     <button type="button" data-area="leads"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="l-lg">Leads</span><span class="l-sm">Leads</span></button>
     <button type="button" data-area="catalogo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="l-lg">Catálogo</span><span class="l-sm">Catálogo</span></button>
     <button type="button" data-area="estoque"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="l-lg">Estoque</span><span class="l-sm">Estoque</span></button>
@@ -921,6 +955,8 @@
     </section>
     <section id="area-plano" hidden aria-labelledby="titulo-plano">
       <div class="area-intro"><span class="caps muted">Vivá Home e Vivá Objetos</span><h1 id="titulo-plano">Planejamento 2027</h1><p>Duas empresas, dois planos: cada uma com meta, verba e caixa próprios. Lance o realizado de cada mês para acompanhar o andamento.</p></div>
+      <div class="pl-secs" aria-label="Partes do planejamento"><button type="button" data-plsec="resumo">Resumo</button><button type="button" data-plsec="metas">Metas</button><button type="button" data-plsec="fases">Fases</button><button type="button" data-plsec="grafico">Gráfico</button><button type="button" data-plsec="painel">Painel</button><button type="button" data-plsec="calendario">Calendário</button><button type="button" data-plsec="perguntas">Decisões</button><button type="button" data-plsec="agir">Quando agir</button></div>
+
       <div class="pl-emp" id="pl-emp" role="group" aria-label="Empresa"><button type="button" data-emp="home" aria-pressed="true"><b>Vivá Home</b><small></small></button><button type="button" data-emp="objetos" aria-pressed="false"><b>Vivá Objetos</b><small></small></button></div>
       <p class="pl-comb" id="pl-comb"></p>
       <div id="pl-conteudo"><div class="vazio"><span class="girando"></span></div></div>
@@ -1044,6 +1080,7 @@
     areas.forEach(a => { $("area-" + a).hidden = a !== area; });
     if (area === "usuarios") carregarUsuarios();
     if (area === "tarefas" && typeof tCarregou !== "undefined" && tCarregou) carregarTarefas();
+    if (typeof plMarcarSec === "function") plMarcarSec();
     if (area === "visao" && typeof cCarregou !== "undefined" && cCarregou) carregarEdicoes();
     $("nav-interna").querySelectorAll("button[data-area]").forEach(b => {
       if (b.dataset.area === area) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
@@ -2390,8 +2427,8 @@ ${produtos.map(x => `| ${x.codigo} | ${x.nome.replace(/\|/g, "/")} | ${x.preco_t
   // =================== PLANEJAMENTO 2027 ===================
   let PLANO = {};
   const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-  let plEmp = "home", plDados = {}, plCarregou = false, plSemTabela = false, plGrafSel = null;
-  try { plEmp = localStorage.getItem("vh-plano") || "home"; } catch (e) {}
+  let plEmp = "home", plDados = {}, plCarregou = false, plSemTabela = false, plGrafSel = null, plSec = "resumo";
+  try { plEmp = localStorage.getItem("vh-plano") || "home"; plSec = localStorage.getItem("vh-plsec") || "resumo"; } catch (e) {}
   const plKey = (e, c, m) => `${e}|${c}|${m}`;
   const plVal = (e, c, m) => { const x = plDados[plKey(e, c, m)]; return x ? x.valor : null; };
   const plTxt = (e, c, m) => { const x = plDados[plKey(e, c, m)]; return x ? (x.texto || "") : ""; };
@@ -2468,24 +2505,52 @@ ${produtos.map(x => `| ${x.codigo} | ${x.nome.replace(/\|/g, "/")} | ${x.preco_t
     const perg = P.perguntas.map((q, i) => { const r = plTxt(emp, "resp", i + 1);
       return `<div class="pl-perg${r.trim() ? " ok" : ""}"><span class="pl-perg-n">${i + 1}</span><div><b>${esc(q)}</b><textarea ${dis} data-presp="${i + 1}" placeholder="Resposta combinada">${esc(r)}</textarea></div></div>`; }).join("");
     const respondidas = P.perguntas.filter((_, i) => plTxt(emp, "resp", i + 1).trim()).length;
-    area.innerHTML = `
-      ${plSemTabela ? `<div class="aviso erro">Os números do plano estão aqui, mas o lançamento do realizado ainda não está ativo: falta criar a tabela do planejamento no banco.</div>` : ""}
-      <div class="pl-topo"><div><h2>${esc(P.nome)}</h2><p>${esc(P.sub)}</p></div><div class="pl-chips"><span><small>Meta de 2027</small>${esc(P.metaAno)}</span><span><small>Verba de anúncios</small>${esc(P.verbaTxt)}</span><span><small>Instagram</small>${esc(P.insta)}</span></div></div>
-      <p class="pl-frase">${esc(P.frase)}</p>
-      <div class="pl-dests">${dest}</div>
-      <h2 class="secao">Fases do ano ${ma === 0 ? `<span class="secao-sub">· o plano começa em 1º de janeiro</span>` : ""}</h2>
-      <div class="pl-fases">${fases}</div>
-      <h2 class="secao">${esc(gi.rot)}: plano e realizado</h2>
-      <div class="pl-graf"><div class="pl-leit" aria-live="polite">${grafLeit}</div><div class="pl-plot" id="pl-plot">${graf}</div>
-        <div class="pl-leg"><span><i class="pl-meta"></i>Plano</span><span><i class="pl-real ok"></i>No plano</span><span><i class="pl-real atencao"></i>Até 20% abaixo</span><span><i class="pl-real ruim"></i>Mais de 20% abaixo</span></div></div>
-      <h2 class="secao">Painel de metas <span class="secao-sub">· em cinza o plano, embaixo o realizado. Digite o número do mês e ele é salvo.</span></h2>
-      <div class="pl-tab-wrap"><table class="pl-tab"><thead><tr><th>Indicador</th>${MESES.map((m, i) => `<th class="${ma === i + 1 ? "hoje" : ""}">${m}</th>`).join("")}<th>Ano</th></tr></thead><tbody>${linhas}</tbody></table></div>
-      <h2 class="secao">Calendário de 2027 <span class="secao-sub">· marque o mês quando a ação estiver feita</span></h2>
-      <div class="pl-cals">${cal}</div>
-      <h2 class="secao">Para fechar hoje <span class="secao-sub">· ${respondidas} de ${P.perguntas.length} respondidas</span></h2>
-      <div class="pl-pergs">${perg}</div>
-      <details class="pl-agir"><summary>Quando agir: cada desvio já tem uma resposta combinada</summary>
-        <table class="e-tab"><thead><tr><th>Situação</th><th>Sinal</th><th>O que fazer</th></tr></thead><tbody>${agir}</tbody></table></details>`;
+    const SEC = {
+      metas: `<div class="pl-topo"><div><h2>${esc(P.nome)}</h2><p>${esc(P.sub)}</p></div><div class="pl-chips"><span><small>Meta de 2027</small>${esc(P.metaAno)}</span><span><small>Verba de anúncios</small>${esc(P.verbaTxt)}</span><span><small>Instagram</small>${esc(P.insta)}</span></div></div>
+        <p class="pl-frase">${esc(P.frase)}</p><div class="pl-dests">${dest}</div>`,
+      fases: `<h2 class="secao">Fases do ano · ${esc(P.nome)} ${ma === 0 ? `<span class="secao-sub">· o plano começa em 1º de janeiro</span>` : ""}</h2><div class="pl-fases">${fases}</div>`,
+      grafico: `<h2 class="secao">${esc(gi.rot)}: plano e realizado · ${esc(P.nome)}</h2>
+        <div class="pl-graf"><div class="pl-leit" aria-live="polite">${grafLeit}</div><div class="pl-plot" id="pl-plot">${graf}</div>
+        <div class="pl-leg"><span><i class="pl-meta"></i>Plano</span><span><i class="pl-real ok"></i>No plano</span><span><i class="pl-real atencao"></i>Até 20% abaixo</span><span><i class="pl-real ruim"></i>Mais de 20% abaixo</span></div></div>`,
+      painel: `<h2 class="secao">Painel de metas · ${esc(P.nome)} <span class="secao-sub">· em cinza o plano, embaixo o realizado. Digite o número do mês e ele é salvo.</span></h2>
+        <div class="pl-tab-wrap"><table class="pl-tab"><thead><tr><th>Indicador</th>${MESES.map((m, i) => `<th class="${ma === i + 1 ? "hoje" : ""}">${m}</th>`).join("")}<th>Ano</th></tr></thead><tbody>${linhas}</tbody></table></div>`,
+      calendario: `<h2 class="secao">Calendário de 2027 · ${esc(P.nome)} <span class="secao-sub">· marque o mês quando a ação estiver feita</span></h2><div class="pl-cals">${cal}</div>`,
+      perguntas: `<h2 class="secao">Para fechar hoje · ${esc(P.nome)} <span class="secao-sub">· ${respondidas} de ${P.perguntas.length} respondidas</span></h2><div class="pl-pergs">${perg}</div>`,
+      agir: `<h2 class="secao">Quando agir · ${esc(P.nome)} <span class="secao-sub">· cada desvio já tem uma resposta combinada</span></h2>
+        <table class="e-tab"><thead><tr><th>Situação</th><th>Sinal</th><th>O que fazer</th></tr></thead><tbody>${agir}</tbody></table>`
+    };
+    area.innerHTML = (plSemTabela ? `<div class="aviso erro">Não foi possível carregar o realizado do planejamento.</div>` : "") + (plSec === "resumo" ? plResumoHTML() : (SEC[plSec] || SEC.metas));
+  }
+  const PL_SECS = [["resumo", "Resumo de metas"], ["metas", "Metas da empresa"], ["fases", "Fases do ano"], ["grafico", "Gráfico mês a mês"], ["painel", "Painel de metas"], ["calendario", "Calendário"], ["perguntas", "Para fechar hoje"], ["agir", "Quando agir"]];
+  function plMarcarSec() {
+    document.querySelectorAll("[data-plsec]").forEach(b => { if (b.dataset.plsec === plSec) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+    $("pl-emp").hidden = plSec === "resumo"; $("pl-comb").hidden = plSec !== "resumo";
+    const sg = $("pl-subnav"); if (sg) sg.hidden = areaAtual !== "plano";
+  }
+  function irSecPlano(sec, emp) { plSec = sec; if (emp) plEmp = emp; try { localStorage.setItem("vh-plsec", plSec); localStorage.setItem("vh-plano", plEmp); } catch (e) {} if (areaAtual !== "plano") mostrarArea("plano"); plMarcarSec(); renderPlano(); window.scrollTo(0, 0); }
+  function plResumoHTML() {
+    const ma = mesAtual(), mesRef = ma === 0 ? 1 : Math.min(ma, 12);
+    const cart = (emp) => { const P = PLANO[emp]; if (!P) return "";
+      const fase = P.fases.find(f => mesRef >= f.meses[0] && mesRef <= f.meses[1]) || P.fases[0];
+      const metas = P.destaques.map(d => { const real = plSoma(emp, d.ind, d.ate), pct = real !== null && d.meta ? real / d.meta * 100 : 0;
+        return `<div class="rs-meta"><span>${esc(d.rot)}</span><b>${real !== null ? fmtPl(real, d.un) : "—"} <small>de ${fmtPl(d.meta, d.un)}${d.ate ? " até jun" : ""}</small></b><span class="pl-tr"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></span><em>${real !== null ? Math.round(pct) + "%" : "0%"}</em></div>`; }).join("");
+      let ult = 0; P.inds.forEach(ind => { for (let m = 1; m <= 12; m++) if (plVal(emp, ind.k, m) !== null) ult = Math.max(ult, m); });
+      const alertas = ult ? P.inds.filter(ind => plStatus(ind, plVal(emp, ind.k, ult) === null ? null : Number(plVal(emp, ind.k, ult)), ind.meta[ult - 1]) === "ruim").map(ind => ind.rot) : [];
+      const resp = P.perguntas.filter((_, i) => plTxt(emp, "resp", i + 1).trim()).length, calOk = P.calendario.filter((_, m) => plVal(emp, "cal", m + 1)).length;
+      return `<div class="rs-card">
+        <div class="rs-cab"><div><h3>${esc(P.nome)}</h3><p>${esc(P.metaAno)} · ${esc(P.verbaTxt)}</p></div><button type="button" class="ue-mais" data-irsec="metas" data-iremp="${emp}">Abrir →</button></div>
+        <div class="rs-fase"><span>${ma === 0 ? "Começa em janeiro" : "Fase atual"}</span><b>${P.fases.indexOf(fase) + 1}. ${esc(fase.nome)}</b><small>Para avançar: ${esc(fase.cond)}</small></div>
+        <div class="rs-metas">${metas}</div>
+        <div class="rs-mes"><span>${ma === 0 ? "Primeiro mês" : "Este mês"} · ${MESES[mesRef - 1]}</span><p>${esc(P.calendario[mesRef - 1])}</p></div>
+        <div class="rs-rod">
+          <button type="button" data-irsec="painel" data-iremp="${emp}">${ult ? (alertas.length ? `<b class="rs-ruim">${alertas.length} abaixo do plano</b> em ${MESES[ult - 1]}` : `<b class="rs-ok">Tudo no plano</b> em ${MESES[ult - 1]}`) : "Nenhum realizado lançado"}</button>
+          <button type="button" data-irsec="calendario" data-iremp="${emp}"><b>${calOk} de 12</b> ações do calendário feitas</button>
+          <button type="button" data-irsec="perguntas" data-iremp="${emp}"><b>${resp} de ${P.perguntas.length}</b> decisões respondidas</button>
+        </div>
+        ${alertas.length ? `<p class="rs-alerta">Abaixo do plano: ${esc(alertas.join(", "))}.</p>` : ""}
+      </div>`; };
+    const faltam = ma === 0 ? "O plano começa em 1º de janeiro de 2027." : ma > 12 ? "O ano do plano terminou." : `${MESES[ma - 1]} de 2027 · ${12 - ma} ${12 - ma === 1 ? "mês" : "meses"} até o fechamento do ano.`;
+    return `<h2 class="secao">Resumo de metas do planejamento 2027 <span class="secao-sub">· ${faltam}</span></h2><div class="rs-grid">${cart("home")}${cart("objetos")}</div>`;
   }
   $("pl-emp").addEventListener("click", e => { const b = e.target.closest("[data-emp]"); if (!b) return; plEmp = b.dataset.emp; plGrafSel = null; try { localStorage.setItem("vh-plano", plEmp); } catch (er) {} renderPlano(); });
   $("pl-conteudo").addEventListener("change", e => {
@@ -2494,11 +2559,15 @@ ${produtos.map(x => `| ${x.codigo} | ${x.nome.replace(/\|/g, "/")} | ${x.preco_t
     const ta = e.target.closest("[data-presp]"); if (ta) salvarPlano(plEmp, "resp", Number(ta.dataset.presp), { texto: ta.value.trim() || null });
   });
   $("pl-conteudo").addEventListener("click", e => {
+    const ir = e.target.closest("[data-irsec]"); if (ir) { irSecPlano(ir.dataset.irsec, ir.dataset.iremp); return; }
     const c = e.target.closest("[data-pcal]"); if (c) { const m = Number(c.dataset.pcal); salvarPlano(plEmp, "cal", m, { valor: plVal(plEmp, "cal", m) ? null : 1 }); return; }
     const g = e.target.closest("[data-gm]"); if (g) { plGrafSel = Number(g.dataset.gm); plMarcarGraf(); }
   });
   $("pl-conteudo").addEventListener("pointerover", e => { const g = e.target.closest("[data-gm]"); if (g && Number(g.dataset.gm) !== plGrafSel) { plGrafSel = Number(g.dataset.gm); plMarcarGraf(); } });
   $("pl-conteudo").addEventListener("keydown", e => { const inp = e.target.closest("[data-pind]"); if (inp && e.key === "Enter") { e.preventDefault(); inp.blur(); } });
+
+  document.querySelectorAll("[data-plsec]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); irSecPlano(b.dataset.plsec); }));
+  plMarcarSec();
 
   // =================== LEADS DO SITE ===================
   const LST = { novo: "Novo", contato: "Em contato", visita: "Visita marcada", venda: "Venda", perdido: "Perdido" };
