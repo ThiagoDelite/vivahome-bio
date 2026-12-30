@@ -722,6 +722,94 @@
   .vt-filtros select { min-height: 34px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); padding: 0 10px; color: var(--ink); font-size: 13px; }
   .vt-mais { margin: 8px 2px 0; font-size: 13px; color: var(--muted); }
   .vt-mais .ue-mais { margin: 0; padding: 0; }
+
+  /* Planejamento 2027 */
+  .pl-emp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .pl-emp button { border: 1.5px solid transparent; background: var(--bg); border-radius: 6px; padding: 14px 16px; text-align: left; cursor: pointer; color: var(--ink); display: grid; gap: 2px; }
+  .pl-emp button b { font-size: 16px; font-weight: 600; }
+  .pl-emp button small { font-size: 12.5px; color: var(--muted); }
+  .pl-emp button[aria-pressed="true"] { border-color: var(--ink); }
+  .pl-comb { margin: 10px 2px 0; font-size: 12.5px; color: var(--muted); }
+  .pl-comb b { color: var(--ink); font-weight: 500; }
+  .pl-topo { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-end; margin-top: 26px; }
+  .pl-topo h2 { margin: 0; font-size: 24px; font-weight: 500; letter-spacing: -.02em; }
+  .pl-topo p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+  .pl-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pl-chips span { background: var(--bg); border-radius: 6px; padding: 8px 12px; font-size: 13px; display: grid; }
+  .pl-chips small { font-size: 11px; color: var(--muted); }
+  .pl-frase { margin: 14px 0 0; font-size: 15px; font-style: italic; color: var(--ink); }
+  .pl-dests { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 14px; }
+  .pl-dest { background: var(--bg); border-radius: 6px; padding: 16px; display: grid; gap: 4px; align-content: start; }
+  .pl-dest-rot { font-size: 13px; color: var(--muted); }
+  .pl-dest strong { font-size: 28px; font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .pl-dest-meta { font-size: 13px; color: var(--ink); }
+  .pl-tr { display: block; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 6px 0 2px; }
+  .pl-tr i { display: block; height: 100%; background: var(--ink); border-radius: 99px; }
+  .pl-dest small { font-size: 12px; color: var(--muted); line-height: 1.35; }
+  .pl-fases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  @media (max-width: 900px) { .pl-fases { grid-template-columns: 1fr 1fr; } }
+  .pl-fase { background: var(--bg); border-radius: 6px; padding: 14px; display: grid; gap: 4px; align-content: start; position: relative; border-top: 3px solid var(--line); }
+  .pl-fase.atual, .pl-fase.proxima { border-top-color: var(--ink); }
+  .pl-fase.passou { opacity: .6; }
+  .pl-fase-n { font-size: 12px; color: var(--muted); }
+  .pl-fase b { font-size: 15px; font-weight: 600; }
+  .pl-fase small { font-size: 12px; color: var(--muted); }
+  .pl-fase p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.4; }
+  .pl-fase .pl-cond { color: var(--muted); }
+  .pl-fase .pl-cond b { font-size: 12.5px; color: var(--ink); font-weight: 500; }
+  .pl-fase.atual::after, .pl-fase.proxima::after { content: "agora"; position: absolute; top: 10px; right: 10px; font-size: 10.5px; background: var(--ink); color: var(--on-ink); padding: 2px 7px; border-radius: 4px; }
+  .pl-fase.proxima::after { content: "começa em janeiro"; }
+  .pl-graf { background: var(--bg); border-radius: 6px; padding: 18px; margin-top: 12px; }
+  .pl-leit { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-height: 44px; }
+  .pl-leit strong { font-size: 34px; font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .pl-leit span { font-size: 13.5px; color: var(--muted); }
+  .pl-plot { display: flex; gap: 4px; height: 200px; margin-top: 10px; }
+  .pl-col { flex: 1 1 0; min-width: 0; border: 0; background: none; border-radius: 6px; padding: 6px 2px 4px; display: grid; grid-template-rows: minmax(0, 1fr) 18px; gap: 4px; cursor: pointer; color: var(--muted); }
+  .pl-col.sel { background: var(--surface); color: var(--ink); }
+  .pl-col.hoje .pl-mes { font-weight: 700; color: var(--ink); }
+  .pl-barras { position: relative; display: block; width: min(40px, 80%); justify-self: center; height: 100%; }
+  .pl-barras i { position: absolute; bottom: 0; border-radius: 4px 4px 2px 2px; display: block; }
+  .pl-meta { left: 0; right: 0; background: var(--line); }
+  .pl-col.sel .pl-meta { background: #c9c9c5; }
+  .pl-real { left: 20%; right: 20%; }
+  .pl-real.ok, .pl-leg .ok { background: var(--c-verde); } .pl-real.atencao, .pl-leg .atencao { background: #d4a93a; } .pl-real.ruim, .pl-leg .ruim { background: var(--c-verm); } .pl-real:not(.ok):not(.atencao):not(.ruim) { background: var(--ink); }
+  .pl-mes { font-size: 11.5px; text-align: center; }
+  .pl-leg { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .pl-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; position: static; }
+  .pl-tab-wrap { overflow-x: auto; background: var(--bg); border-radius: 6px; margin-top: 12px; }
+  .pl-tab { border-collapse: collapse; min-width: 1000px; width: 100%; font-size: 12.5px; }
+  .pl-tab th, .pl-tab td { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: center; vertical-align: top; }
+  .pl-tab thead th { font-weight: 500; color: var(--muted); font-size: 12px; padding: 10px 4px; }
+  .pl-tab thead th.hoje { color: var(--ink); font-weight: 700; }
+  .pl-tab tbody th { text-align: left; font-weight: 500; padding: 8px 10px; min-width: 190px; position: sticky; left: 0; background: var(--bg); z-index: 1; }
+  .pl-tab tbody th small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; line-height: 1.3; margin-top: 2px; max-width: 220px; }
+  .pl-tab tr:last-child th, .pl-tab tr:last-child td { border-bottom: 0; }
+  .pl-m { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .pl-tab input { width: 100%; min-width: 58px; border: 1px solid transparent; background: var(--surface); border-radius: 4px; padding: 5px 4px; text-align: center; font-size: 12.5px; color: var(--ink); margin-top: 3px; }
+  .pl-tab input:focus { border-color: var(--ink); background: var(--bg); outline: none; }
+  .pl-tab input:disabled { opacity: .5; }
+  .pl-tab td.hoje { background: rgba(201,162,39,.07); }
+  .pl-tab td.ok input { background: rgba(47,122,69,.15); color: var(--c-verde); font-weight: 600; }
+  .pl-tab td.atencao input { background: rgba(201,162,39,.18); color: var(--c-ambar); font-weight: 600; }
+  .pl-tab td.ruim input { background: rgba(162,66,54,.13); color: var(--c-verm); font-weight: 600; }
+  .pl-tab td.pl-tot b { display: block; margin-top: 6px; font-size: 13px; }
+  .pl-tab td.pl-tot.ok b { color: var(--c-verde); } .pl-tab td.pl-tot.atencao b { color: var(--c-ambar); } .pl-tab td.pl-tot.ruim b { color: var(--c-verm); }
+  .pl-cals { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin-top: 12px; }
+  .pl-cal { background: var(--bg); border-radius: 6px; padding: 12px; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; }
+  .pl-cal.hoje { box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .pl-cal b { font-size: 13.5px; }
+  .pl-cal p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+  .pl-cal.feito p { text-decoration: line-through; }
+  .pl-pergs { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px; margin-top: 12px; }
+  .pl-perg { background: var(--bg); border-radius: 6px; padding: 12px; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; }
+  .pl-perg-n { width: 24px; height: 24px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+  .pl-perg.ok .pl-perg-n { background: var(--c-verde); color: #fff; }
+  .pl-perg b { font-size: 13.5px; font-weight: 500; }
+  .pl-perg textarea { width: 100%; min-height: 54px; margin-top: 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); padding: 8px 10px; font-size: 13.5px; resize: vertical; }
+  .pl-agir { margin-top: 26px; }
+  .pl-agir summary { cursor: pointer; font-size: 15px; font-weight: 500; padding: 6px 0; }
+  .pl-agir .e-tab { margin-top: 8px; }
+  @media (max-width: 600px) { .pl-emp { grid-template-columns: 1fr; } .pl-plot { height: 160px; gap: 1px; } .pl-mes { font-size: 10px; } }
   /* Botão de tema */
   .btn-tema .ic-sol { display: none; }
   .btn-tema[aria-pressed="true"] .ic-sol { display: block; }
@@ -772,6 +860,7 @@
     <nav class="nav-interna" aria-label="Navegação da área interna"><div id="nav-interna">
     <button type="button" data-area="visao" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span class="l-lg">Visão geral</span><span class="l-sm">Início</span></button>
     <button type="button" data-area="tarefas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg><span class="l-lg">Tarefas</span><span class="l-sm">Tarefas</span></button>
+    <button type="button" data-area="plano"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span class="l-lg">Planejamento 2027</span><span class="l-sm">Plano</span></button>
     <button type="button" data-area="leads"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="l-lg">Leads</span><span class="l-sm">Leads</span></button>
     <button type="button" data-area="catalogo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="l-lg">Catálogo</span><span class="l-sm">Catálogo</span></button>
     <button type="button" data-area="estoque"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="l-lg">Estoque</span><span class="l-sm">Estoque</span></button>
@@ -829,6 +918,12 @@
         <select id="t-status" aria-label="Status"><option value="abertas">Abertas</option><option value="fazendo">Fazendo</option><option value="feitas">Feitas</option><option value="todas">Todas</option></select></div>
       <div class="tf-resumo" id="t-resumo"></div>
       <div id="t-lista"><div class="vazio"><span class="girando"></span></div></div>
+    </section>
+    <section id="area-plano" hidden aria-labelledby="titulo-plano">
+      <div class="area-intro"><span class="caps muted">Vivá Home e Vivá Objetos</span><h1 id="titulo-plano">Planejamento 2027</h1><p>Duas empresas, dois planos: cada uma com meta, verba e caixa próprios. Lance o realizado de cada mês para acompanhar o andamento.</p></div>
+      <div class="pl-emp" id="pl-emp" role="group" aria-label="Empresa"><button type="button" data-emp="home" aria-pressed="true"><b>Vivá Home</b><small></small></button><button type="button" data-emp="objetos" aria-pressed="false"><b>Vivá Objetos</b><small></small></button></div>
+      <p class="pl-comb" id="pl-comb"></p>
+      <div id="pl-conteudo"><div class="vazio"><span class="girando"></span></div></div>
     </section>
     <section id="area-leads" hidden aria-labelledby="titulo-leads">
       <div class="area-intro"><span class="caps muted">Site · Fale conosco</span><h1 id="titulo-leads">Leads</h1><p>Quem deixou nome, WhatsApp e e-mail no site. Atualize a etapa e a consultora responsável a cada contato.</p></div>
@@ -934,10 +1029,10 @@
   const sb = configurado && window.supabase ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
 
   let itens = [], filtro = "Todos", termo = "", carregou = false, urls = {};
-  const areas = ["visao", "tarefas", "leads", "catalogo", "estoque", "envio", "regras", "usuarios"];
+  const areas = ["visao", "tarefas", "plano", "leads", "catalogo", "estoque", "envio", "regras", "usuarios"];
   let PERFIL = null;
   const pode = (a) => !!PERFIL && PERFIL.ativo && (PERFIL.papel === "admin" || (PERFIL.acessos || []).includes(a));
-  const podeArea = (a) => a === "tarefas" ? pode("visao") : a === "usuarios" ? !!PERFIL && PERFIL.papel === "admin" && PERFIL.ativo : pode(a);
+  const podeArea = (a) => (a === "tarefas" || a === "plano") ? pode("visao") : a === "usuarios" ? !!PERFIL && PERFIL.papel === "admin" && PERFIL.ativo : pode(a);
   // ---------- Botão voltar do navegador / mouse ----------
   let areaAtual = null, voltandoPorCodigo = 0;
   function mostrarArea(area, op = {}) {
@@ -1042,6 +1137,7 @@
     if (pode("leads")) carregarLeads();
     EMAIL_ATUAL = session && session.user ? session.user.email : "";
     if (podeArea("tarefas")) carregarTarefas();
+    if (podeArea("plano")) carregarPlano();
   }
 
   // ---------- Dados ----------
@@ -2291,6 +2387,119 @@ ${produtos.map(x => `| ${x.codigo} | ${x.nome.replace(/\|/g, "/")} | ${x.preco_t
       tarefas = tarefas.filter(x => x.id !== id); renderTarefas(); renderTarefasVisao(); fecharPainel();
     };
   }
+  // =================== PLANEJAMENTO 2027 ===================
+  let PLANO = {};
+  const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+  let plEmp = "home", plDados = {}, plCarregou = false, plSemTabela = false, plGrafSel = null;
+  try { plEmp = localStorage.getItem("vh-plano") || "home"; } catch (e) {}
+  const plKey = (e, c, m) => `${e}|${c}|${m}`;
+  const plVal = (e, c, m) => { const x = plDados[plKey(e, c, m)]; return x ? x.valor : null; };
+  const plTxt = (e, c, m) => { const x = plDados[plKey(e, c, m)]; return x ? (x.texto || "") : ""; };
+  const mesAtual = () => { const d = new Date(); return d.getFullYear() < 2027 ? 0 : d.getFullYear() > 2027 ? 13 : d.getMonth() + 1; };
+  function fmtPl(v, un, curto) {
+    if (v === null || v === undefined || v === "") return "";
+    const n = Number(v), abs = Math.abs(n), s = n < 0 ? "-" : "";
+    if (un === "%") return n.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%";
+    if (un === "R$") { if (abs >= 1000 && curto !== false) return `${s}R$ ${(abs / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`; return `${s}R$ ${abs.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}`; }
+    if (abs >= 10000 && curto !== false) return `${s}${(abs / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`;
+    return n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+  }
+  function plStatus(ind, real, meta) {
+    if (real === null || real === undefined || meta === null || meta === undefined) return "";
+    if (ind.menor) return real <= meta ? "ok" : real <= meta * 1.2 ? "atencao" : "ruim";
+    if (ind.livre) return real >= meta ? "ok" : real >= meta - Math.max(Math.abs(meta) * 0.2, 500) ? "atencao" : "ruim";
+    if (meta === 0) return real >= 0 ? "ok" : "ruim";
+    const r = real / meta; return r >= 1 ? "ok" : r >= 0.8 ? "atencao" : "ruim";
+  }
+  async function carregarPlano() {
+    const { data, error } = await sb.from("plano_2027").select("empresa,chave,mes,valor,texto,atualizado_em,atualizado_por");
+    plCarregou = true;
+    if (error) { plSemTabela = true; plDados = {}; }
+    else { plSemTabela = false; plDados = {}; PLANO = {};
+      (data || []).forEach(x => { if (x.chave === "definicao") { try { PLANO[x.empresa] = JSON.parse(x.texto); } catch (e) {} return; } plDados[plKey(x.empresa, x.chave, x.mes)] = x; }); }
+    renderPlano();
+  }
+  async function salvarPlano(emp, chave, mes, campos) {
+    const k = plKey(emp, chave, mes), antes = plDados[k] ? { ...plDados[k] } : null;
+    const linha = { empresa: emp, chave, mes, valor: null, texto: null, ...(antes || {}), ...campos, atualizado_em: new Date().toISOString(), atualizado_por: EMAIL_ATUAL || null };
+    plDados[k] = linha;
+    const { error } = await sb.from("plano_2027").upsert(linha, { onConflict: "empresa,chave,mes" });
+    if (error) { if (antes) plDados[k] = antes; else delete plDados[k]; alert("Não foi possível salvar no planejamento. Verifique a internet."); }
+    renderPlano();
+  }
+  function plSoma(emp, ind, ate) { let s = 0, tem = false; for (let m = 1; m <= (ate || 12); m++) { const v = plVal(emp, ind, m); if (v !== null && v !== undefined) { s += Number(v); tem = true; } } return tem ? s : null; }
+  function plLeitura() { if (!PLANO[plEmp]) return ""; const P = PLANO[plEmp], gi = P.inds.find(i => i.k === P.grafico), gm = plGrafSel || 1, gReal = plVal(plEmp, gi.k, gm), mt = gi.meta[gm - 1];
+    return `<strong>${gReal !== null ? fmtPl(gReal, gi.un) : "—"}</strong><span>${MESES[gm - 1]} · plano ${fmtPl(mt || 0, gi.un)}${gReal !== null && mt ? " · " + Math.round(Number(gReal) / mt * 100) + "% do plano" : gReal === null ? " · ainda sem realizado" : ""}</span>`; }
+  function plMarcarGraf() { const pl = $("pl-plot"); if (!pl) return; pl.querySelectorAll("[data-gm]").forEach(b => b.classList.toggle("sel", Number(b.dataset.gm) === plGrafSel)); const l = document.querySelector("#pl-conteudo .pl-leit"); if (l) l.innerHTML = plLeitura(); }
+  function renderPlano() {
+    const area = $("pl-conteudo"); if (!area) return;
+    document.querySelectorAll("#pl-emp [data-emp]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.emp === plEmp); const d = PLANO[b.dataset.emp]; b.querySelector("small").textContent = d ? d.metaAno : ""; });
+    $("pl-comb").innerHTML = PLANO.home && PLANO.home.comum ? `<b>O que as duas precisam combinar por escrito:</b> ${esc(PLANO.home.comum)}` : "";
+    if (!PLANO[plEmp]) { area.innerHTML = plCarregou ? `<div class="aviso">${plSemTabela ? "Não foi possível carregar o planejamento. Verifique a internet." : "O planejamento desta empresa ainda não foi cadastrado."}</div>` : `<div class="vazio"><span class="girando"></span></div>`; return; }
+    const P = PLANO[plEmp], emp = plEmp, ma = mesAtual();
+    const indDe = (k) => P.inds.find(i => i.k === k);
+    // destaques
+    const dest = P.destaques.map(d => { const ind = indDe(d.ind), real = plSoma(emp, d.ind, d.ate), metaAte = (ind.meta.slice(0, Math.min(d.ate || 12, Math.max(ma, 0))).reduce((a, b) => a + (b || 0), 0));
+      const pct = real !== null && d.meta ? Math.max(0, Math.min(100, real / d.meta * 100)) : 0, ritmo = ma >= 1 && ma <= 12 && metaAte ? real !== null && real >= metaAte : null;
+      return `<div class="pl-dest"><span class="pl-dest-rot">${esc(d.rot)}</span><strong>${real !== null ? fmtPl(real, d.un) : "—"}</strong><span class="pl-dest-meta">de ${fmtPl(d.meta, d.un)}${d.ate ? " até junho" : " no ano"}</span>
+        <span class="pl-tr"><i style="width:${pct}%"></i></span><small>${ma >= 1 && ma <= 12 ? (real === null ? "Nada lançado ainda" : (ritmo ? "No ritmo do plano" : "Abaixo do ritmo") + ` · plano até ${MESES[Math.min(ma, d.ate || 12) - 1]}: ${fmtPl(metaAte, d.un)}`) : esc(d.desc)}</small></div>`; }).join("");
+    // fases
+    const fases = P.fases.map((f, i) => { const at = ma >= f.meses[0] && ma <= f.meses[1], pas = ma > f.meses[1];
+      return `<div class="pl-fase${at ? " atual" : ""}${pas ? " passou" : ""}${ma === 0 && i === 0 ? " proxima" : ""}"><span class="pl-fase-n">${i + 1}</span><b>${esc(f.nome)}</b><small>${MESES[f.meses[0] - 1]} a ${MESES[f.meses[1] - 1]}</small><p>${esc(f.faz)}</p><p class="pl-cond"><b>${i < 3 ? "Para avançar" : "Fechamento"}:</b> ${esc(f.cond)}</p></div>`; }).join("");
+    // gráfico principal
+    const gi = indDe(P.grafico), maxV = Math.max(...gi.meta.map(v => v || 0), ...MESES.map((_, m) => Number(plVal(emp, gi.k, m + 1)) || 0)) || 1;
+    if (plGrafSel === null || plGrafSel < 1) plGrafSel = ma >= 1 && ma <= 12 ? ma : (gi.meta.findIndex(v => v) + 1 || 1);
+    const graf = MESES.map((nm, m) => { const meta = gi.meta[m] || 0, real = plVal(emp, gi.k, m + 1), st = plStatus(gi, real === null ? null : Number(real), gi.meta[m]);
+      return `<button type="button" class="pl-col${plGrafSel === m + 1 ? " sel" : ""}${ma === m + 1 ? " hoje" : ""}" data-gm="${m + 1}" aria-label="${nm}: plano ${fmtPl(meta, gi.un)}${real !== null ? ", realizado " + fmtPl(real, gi.un) : ""}">
+        <span class="pl-barras"><i class="pl-meta" style="height:${meta / maxV * 100}%"></i>${real !== null ? `<i class="pl-real ${st}" style="height:${Math.max(0, Number(real)) / maxV * 100}%"></i>` : ""}</span><span class="pl-mes">${nm}</span></button>`; }).join("");
+    const grafLeit = plLeitura();
+    // painel de metas
+    const dis = plSemTabela ? "disabled" : "";
+    const linhas = P.inds.map(ind => { const tot = ind.media ? null : plSoma(emp, ind.k), totMeta = ind.media ? null : ind.meta.reduce((a, b) => a + (b || 0), 0);
+      let ultimo = 0; for (let m = 1; m <= 12; m++) if (plVal(emp, ind.k, m) !== null) ultimo = m;
+      const metaAteUlt = ind.meta.slice(0, ultimo).reduce((a, b) => a + (b || 0), 0);
+      return `<tr><th scope="row"><span>${esc(ind.rot)}</span>${ind.nota ? `<small>${esc(ind.nota)}</small>` : ""}</th>${MESES.map((_, m) => { const meta = ind.meta[m], real = plVal(emp, ind.k, m + 1), st = plStatus(ind, real === null ? null : Number(real), meta);
+        return `<td class="${st}${ma === m + 1 ? " hoje" : ""}"><span class="pl-m">${meta === null ? "medir" : fmtPl(meta, ind.un)}</span><input ${dis} data-pind="${ind.k}" data-pm="${m + 1}" inputmode="decimal" value="${real === null ? "" : String(real).replace(".", ",")}" aria-label="${esc(ind.rot)} em ${MESES[m]}" placeholder="·"></td>`; }).join("")}
+        <td class="pl-tot ${ind.media || !ultimo ? "" : plStatus(ind, tot, metaAteUlt)}" title="${ind.media ? "" : "Cor: comparação com o plano até o último mês lançado"}"><span class="pl-m">${ind.media ? "média" : fmtPl(totMeta, ind.un)}</span><b>${ind.media ? (() => { const vs = MESES.map((_, m) => plVal(emp, ind.k, m + 1)).filter(v => v !== null); return vs.length ? fmtPl(vs.reduce((a, b) => a + Number(b), 0) / vs.length, ind.un) : "—"; })() : (tot === null ? "—" : fmtPl(tot, ind.un))}</b></td></tr>`; }).join("");
+    // calendário
+    const cal = P.calendario.map((t, m) => { const feito = !!plVal(emp, "cal", m + 1);
+      return `<div class="pl-cal${feito ? " feito" : ""}${ma === m + 1 ? " hoje" : ""}"><button type="button" class="tf-check" ${dis} data-pcal="${m + 1}" aria-pressed="${feito}" aria-label="Marcar ${MESES[m]} como feito">${feito ? okIc : ""}</button><div><b>${MESES[m]}</b><p>${esc(t)}</p></div></div>`; }).join("");
+    const agir = P.agir.map(a => `<tr><td><b>${esc(a[0])}</b></td><td>${esc(a[1])}</td><td>${esc(a[2])}</td></tr>`).join("");
+    const perg = P.perguntas.map((q, i) => { const r = plTxt(emp, "resp", i + 1);
+      return `<div class="pl-perg${r.trim() ? " ok" : ""}"><span class="pl-perg-n">${i + 1}</span><div><b>${esc(q)}</b><textarea ${dis} data-presp="${i + 1}" placeholder="Resposta combinada">${esc(r)}</textarea></div></div>`; }).join("");
+    const respondidas = P.perguntas.filter((_, i) => plTxt(emp, "resp", i + 1).trim()).length;
+    area.innerHTML = `
+      ${plSemTabela ? `<div class="aviso erro">Os números do plano estão aqui, mas o lançamento do realizado ainda não está ativo: falta criar a tabela do planejamento no banco.</div>` : ""}
+      <div class="pl-topo"><div><h2>${esc(P.nome)}</h2><p>${esc(P.sub)}</p></div><div class="pl-chips"><span><small>Meta de 2027</small>${esc(P.metaAno)}</span><span><small>Verba de anúncios</small>${esc(P.verbaTxt)}</span><span><small>Instagram</small>${esc(P.insta)}</span></div></div>
+      <p class="pl-frase">${esc(P.frase)}</p>
+      <div class="pl-dests">${dest}</div>
+      <h2 class="secao">Fases do ano ${ma === 0 ? `<span class="secao-sub">· o plano começa em 1º de janeiro</span>` : ""}</h2>
+      <div class="pl-fases">${fases}</div>
+      <h2 class="secao">${esc(gi.rot)}: plano e realizado</h2>
+      <div class="pl-graf"><div class="pl-leit" aria-live="polite">${grafLeit}</div><div class="pl-plot" id="pl-plot">${graf}</div>
+        <div class="pl-leg"><span><i class="pl-meta"></i>Plano</span><span><i class="pl-real ok"></i>No plano</span><span><i class="pl-real atencao"></i>Até 20% abaixo</span><span><i class="pl-real ruim"></i>Mais de 20% abaixo</span></div></div>
+      <h2 class="secao">Painel de metas <span class="secao-sub">· em cinza o plano, embaixo o realizado. Digite o número do mês e ele é salvo.</span></h2>
+      <div class="pl-tab-wrap"><table class="pl-tab"><thead><tr><th>Indicador</th>${MESES.map((m, i) => `<th class="${ma === i + 1 ? "hoje" : ""}">${m}</th>`).join("")}<th>Ano</th></tr></thead><tbody>${linhas}</tbody></table></div>
+      <h2 class="secao">Calendário de 2027 <span class="secao-sub">· marque o mês quando a ação estiver feita</span></h2>
+      <div class="pl-cals">${cal}</div>
+      <h2 class="secao">Para fechar hoje <span class="secao-sub">· ${respondidas} de ${P.perguntas.length} respondidas</span></h2>
+      <div class="pl-pergs">${perg}</div>
+      <details class="pl-agir"><summary>Quando agir: cada desvio já tem uma resposta combinada</summary>
+        <table class="e-tab"><thead><tr><th>Situação</th><th>Sinal</th><th>O que fazer</th></tr></thead><tbody>${agir}</tbody></table></details>`;
+  }
+  $("pl-emp").addEventListener("click", e => { const b = e.target.closest("[data-emp]"); if (!b) return; plEmp = b.dataset.emp; plGrafSel = null; try { localStorage.setItem("vh-plano", plEmp); } catch (er) {} renderPlano(); });
+  $("pl-conteudo").addEventListener("change", e => {
+    const inp = e.target.closest("[data-pind]"); if (inp) { const v = inp.value.trim(); const n = v === "" ? null : numBR(v); if (v !== "" && n === null) { inp.value = ""; return; }
+      salvarPlano(plEmp, inp.dataset.pind, Number(inp.dataset.pm), { valor: n }); return; }
+    const ta = e.target.closest("[data-presp]"); if (ta) salvarPlano(plEmp, "resp", Number(ta.dataset.presp), { texto: ta.value.trim() || null });
+  });
+  $("pl-conteudo").addEventListener("click", e => {
+    const c = e.target.closest("[data-pcal]"); if (c) { const m = Number(c.dataset.pcal); salvarPlano(plEmp, "cal", m, { valor: plVal(plEmp, "cal", m) ? null : 1 }); return; }
+    const g = e.target.closest("[data-gm]"); if (g) { plGrafSel = Number(g.dataset.gm); plMarcarGraf(); }
+  });
+  $("pl-conteudo").addEventListener("pointerover", e => { const g = e.target.closest("[data-gm]"); if (g && Number(g.dataset.gm) !== plGrafSel) { plGrafSel = Number(g.dataset.gm); plMarcarGraf(); } });
+  $("pl-conteudo").addEventListener("keydown", e => { const inp = e.target.closest("[data-pind]"); if (inp && e.key === "Enter") { e.preventDefault(); inp.blur(); } });
+
   // =================== LEADS DO SITE ===================
   const LST = { novo: "Novo", contato: "Em contato", visita: "Visita marcada", venda: "Venda", perdido: "Perdido" };
   const RESP = ["Patrícia", "Gabriela"];
